@@ -13,6 +13,7 @@ SCHEMA_DESPATCH   := schemas/despatch-advice/gs1-despatch-advice.schema.json
 SCHEMA_INVOICE    := schemas/invoice/gs1-invoice.schema.json
 SCHEMA_RETENTION  := schemas/retention/gs1-retention.schema.json
 SCHEMA_JMDN       := schemas/jmdn/gs1-jmdn.schema.json
+FINANCE_DOMAINS   := bank-account account-report payment-instruction payment-status collection-request remittance-advice reconciliation cash-position
 
 AJV := node_modules/.bin/ajv
 PRETTIER := node_modules/.bin/prettier
@@ -31,7 +32,7 @@ install: ## Install npm dependencies (ajv-cli, prettier)
 
 ##@ Validation
 
-validate: validate-customer validate-catalog validate-order validate-despatch validate-invoice validate-retention validate-jmdn ## Validate ALL examples against their schemas
+validate: validate-customer validate-catalog validate-order validate-despatch validate-invoice validate-retention validate-jmdn validate-finance ## Validate ALL examples against their schemas
 	@echo ""
 	@echo "✅  All examples validated successfully."
 
@@ -76,20 +77,36 @@ validate-jmdn: ## Validate J-MDN receipt examples (Technical and Fiscal)
 	@$(AJV) validate -s $(SCHEMA_JMDN) -d "examples/jmdn/*.json" \
 		-r "$(SCHEMAS_COMMON_GLOB)" $(AJV_FLAGS)
 
+validate-finance: ## Validate finance profile examples
+	@set -e; for domain in $(FINANCE_DOMAINS); do \
+		echo "Validating finance: $$domain..."; \
+		$(AJV) validate -s schemas/$$domain/fidex-$$domain.schema.json \
+			-d "examples/$$domain/*.json" -r "$(SCHEMAS_COMMON_GLOB)" $(AJV_FLAGS); \
+	done
+
 validate-negative: ## Negative tests — each _invalid example MUST fail validation (exit 1)
 	@echo "→ Running negative validation tests..."
 	@FAILED=0; \
-	for domain in invoice order retention customer-master catalog despatch-advice jmdn; do \
+	for domain in invoice order retention customer-master catalog despatch-advice jmdn $(FINANCE_DOMAINS); do \
 		dir=examples/_invalid/$$domain; \
 		[ -d "$$dir" ] || continue; \
 		schema=schemas/$$domain/gs1-$$domain.schema.json; \
+		[ -f "$$schema" ] || schema=schemas/$$domain/fidex-$$domain.schema.json; \
+		$(AJV) compile -s "$$schema" -r "$(SCHEMAS_COMMON_GLOB)" $(filter-out --errors=text,$(AJV_FLAGS)) > /dev/null || exit 1; \
 		for f in $$dir/*.json; do \
 			[ -f "$$f" ] || continue; \
+			node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$$f" || exit 1; \
 			if $(AJV) validate -s $$schema -d $$f -r "$(SCHEMAS_COMMON_GLOB)" $(AJV_FLAGS) > /dev/null 2>&1; then \
 				echo "❌  $$f should have FAILED but passed validation"; \
 				FAILED=1; \
 			else \
-				echo "✅  $$f correctly rejected by schema"; \
+				code=$$?; \
+				if [ "$$code" -eq 1 ]; then \
+					echo "✅  $$f correctly rejected by schema"; \
+				else \
+					echo "Validation tool failed for $$f (exit $$code)"; \
+					FAILED=1; \
+				fi; \
 			fi; \
 		done; \
 	done; \
@@ -106,8 +123,11 @@ endif
 	@echo "→ Detecting schema for $(FILE)..."
 	$(eval _FILE_NORM := $(patsubst ./%,%,$(FILE)))
 	$(eval DOMAIN := $(word 2, $(subst /, ,$(_FILE_NORM))))
-	@echo "→ Validating $(_FILE_NORM) against schemas/$(DOMAIN)/gs1-$(DOMAIN).schema.json..."
-	@$(AJV) validate -s schemas/$(DOMAIN)/gs1-$(DOMAIN).schema.json -d $(_FILE_NORM) \
+	$(eval DOMAIN := $(if $(filter _invalid,$(DOMAIN)),$(word 3, $(subst /, ,$(_FILE_NORM))),$(DOMAIN)))
+	$(eval _SCHEMA := $(firstword $(wildcard schemas/$(DOMAIN)/gs1-$(DOMAIN).schema.json schemas/$(DOMAIN)/fidex-$(DOMAIN).schema.json)))
+	@test -n "$(_SCHEMA)" || { echo "No schema for domain $(DOMAIN)"; exit 1; }
+	@echo "→ Validating $(_FILE_NORM) against $(_SCHEMA)..."
+	@$(AJV) validate -s "$(_SCHEMA)" -d "$(_FILE_NORM)" \
 		-r "$(SCHEMAS_COMMON_GLOB)" $(AJV_FLAGS)
 
 ##@ Code Quality
@@ -134,4 +154,4 @@ check-deps: ## Check that required tools are installed
 	@$(AJV) --version || echo "❌ ajv-cli not found. Run: make install"
 	@$(PRETTIER) --version || echo "❌ prettier not found. Run: make install"
 
-.PHONY: help install validate validate-customer validate-catalog validate-order validate-despatch validate-invoice validate-retention validate-jmdn validate-one validate-negative validate-all lint format list-schemas list-examples check-deps
+.PHONY: help install validate validate-customer validate-catalog validate-order validate-despatch validate-invoice validate-retention validate-jmdn validate-finance validate-one validate-negative validate-all lint format list-schemas list-examples check-deps

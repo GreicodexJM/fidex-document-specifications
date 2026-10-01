@@ -93,6 +93,12 @@ amount_ves = amount_usd × exchange_rate_applied
 This prevents decimal rounding mismatches between ERPs when the VES rate fluctuates.
 
 ### 3.3 Payment Method Capture
+The USD pricing convention above applies to the existing commercial documents.
+The finance profile in `docs/14-finance-profile.md` preserves native account and
+settlement currencies using exact decimal strings. It does not reuse commercial
+`pricing` fields for bank amounts. Finance parties reuse optional GS1 identifiers;
+bank accounts and financial institutions do not require a GLN or SICM permit.
+
 The `applied_payments` array in Order and Invoice supports Venezuelan-specific payment methods:
 - `PAGO_MOVIL` — requires `bank_code`, `payer_phone`, `confirmation_number`
 - `ZELLE` — requires `confirmation_number`, `sender_email`
@@ -133,4 +139,6 @@ GS1_INVOICE_JSON         ← related_order: "ORD-2026-9921"
 2. **Tier 2 — Schema**: `ajv` validates against JSON Schema 2020-12 (types, enums, required fields, patterns)
 3. **Tier 3 — Business Logic**: ERP-level validation (SICM permit not expired, GTIN exists in master, credit limit not exceeded)
 
-This repository covers Tiers 1 and 2. Tier 3 is implemented in the FideX Hub and ERP adapters.
+This repository covers Tiers 1 and 2. Tier 3 is implemented by authorized business
+endpoints and ERP/bank adapters. A routing-only hub does not decrypt or inspect
+finance payloads. Finance Tier 3 requirements are listed in `docs/14-finance-profile.md`.

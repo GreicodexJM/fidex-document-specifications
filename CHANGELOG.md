@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Finance profile 1.0 draft: eight `FIDEX_*_JSON` document families covering bank
+  account directories, account reports, payment instructions/status, collection
+  requests, remittance advice, reconciliation and cash position.
+- Shared finance types with exact decimal-string amounts, native currencies,
+  account/party identities, provenance, scoped document references and explicit FX.
+- English/Spanish specifications, sourced standards crosswalk, Tesote positioning
+  research, connector acceptance requirements and small/medium/large adoption roadmap.
+- Positive and negative finance fixtures, including batch outcomes, mobile payments,
+  international accounts, partial returns, withholding allocations and ERP posting.
+
+### Changed
+- Routing registry accepts the new finance types; existing supply-chain payloads
+  and commercial monetary fields retain their prior validation behavior.
+- `make validate-finance`, `validate-all` and `validate-one` support finance schemas.
+- Negative validation compiles schemas and parses fixtures before asserting rejection,
+  preventing schema/load/syntax failures from masquerading as passing negative tests.
+
+Finance remains a draft specification: bank adapters, authorization, arithmetic and
+cross-document business validation, and bank-specific conformance are not implemented here.
+
 ---
 
 ## [1.8.0] — 2026-09-03

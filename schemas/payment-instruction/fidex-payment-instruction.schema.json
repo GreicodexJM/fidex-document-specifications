@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/payment-instruction/schema",
+  "title": "FideX Payment Instruction",
+  "description": "Payment Instruction, finance profile 1.0 draft. Semantic mappings are not standards certification. / Payment Instruction, borrador del perfil financiero 1.0. Los mapeos semanticos no certifican cumplimiento.",
+  "type": "object",
+  "required": ["kontext_routing", "payload"],
+  "properties": {
+    "kontext_routing": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.fidex.io/v1/common/kontext-routing"
+        },
+        {
+          "properties": {
+            "document_type": {
+              "const": "FIDEX_PAYMENT_INSTRUCTION_JSON"
+            }
+          }
+        }
+      ],
+      "description": "Existing AS5 routing envelope. / Sobre AS5 de enrutamiento existente.",
+      "examples": [
+        {
+          "tenant_id": "company-example",
+          "receiver_id": "bank-adapter-example",
+          "document_type": "FIDEX_PAYMENT_INSTRUCTION_JSON",
+          "correlation_id": "FIN-CYCLE-20261001"
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Finance business payload. / Datos financieros de negocio.",
+      "required": [
+        "document_info",
+        "idempotency_key",
+        "debtor_account_id",
+        "requested_execution_date",
+        "payments"
+      ],
+      "properties": {
+        "document_info": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/documentInfo",
+          "description": "Document identity and profile version. / Identidad documental y version del perfil.",
+          "examples": [
+            {
+              "version": "1.0",
+              "document_number": "FIN-2026-001",
+              "created_at": "2026-10-01T10:00:00-04:00"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Stable business operation key across all transport retries. / Clave estable de operacion de negocio entre reintentos de transporte.",
+          "examples": ["payment-run-20261001-001"]
+        },
+        "debtor_account_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Onboarded debtor account owned or controlled by the authenticated sender. / Cuenta deudora registrada del emisor autenticado o bajo su control.",
+          "examples": ["acct-ve-operating"]
+        },
+        "requested_execution_date": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/date",
+          "description": "Requested bank execution date; not a settlement promise. / Fecha solicitada de ejecucion; no promete liquidacion.",
+          "examples": ["2026-10-01"]
+        },
+        "authorization_reference": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Reference to independently verified bank or corporate approval. / Referencia a aprobacion bancaria o corporativa verificada independientemente.",
+          "examples": ["approval-001"]
+        },
+        "payments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "description": "One immutable payment in a batch. / Un pago inmutable en un lote.",
+            "required": [
+              "payment_id",
+              "end_to_end_id",
+              "creditor",
+              "destination",
+              "amount",
+              "method"
+            ],
+            "properties": {
+              "payment_id": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+                "description": "Unique item identity inside this instruction. / Identidad unica del item dentro de la instruccion.",
+                "examples": ["PAY-001"]
+              },
+              "end_to_end_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Originator reference retained through the chain; uniqueness is checked by the adapter. / Referencia del originador conservada en la cadena; el adaptador verifica unicidad.",
+                "examples": ["E2E-20261001-001"],
+                "maxLength": 35
+              },
+              "creditor": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/party",
+                "description": "Payment beneficiary. / Beneficiario del pago.",
+                "examples": [
+                  {
+                    "party_id": "tenant-leti-01",
+                    "details": {
+                      "name": "Laboratorios Leti",
+                      "rif": "J-00000000-1"
+                    }
+                  }
+                ]
+              },
+              "destination": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/destination",
+                "description": "Registered or explicit beneficiary destination. / Destino del beneficiario registrado o explicito.",
+                "examples": [
+                  {
+                    "beneficiary_id": "beneficiary-leti"
+                  }
+                ]
+              },
+              "amount": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/positiveMoney",
+                "description": "Amount instructed in settlement currency. / Monto instruido en moneda de liquidacion.",
+                "examples": [
+                  {
+                    "value": "7087.50",
+                    "currency": "VES"
+                  }
+                ]
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Payment method; local support is a connector capability. / Metodo de pago; el soporte local es capacidad del conector.",
+                "examples": ["CREDIT_TRANSFER"],
+                "enum": ["CREDIT_TRANSFER", "MOBILE_PAYMENT"]
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional bank-profile purpose code. / Codigo de proposito opcional del perfil bancario.",
+                "examples": ["SUPPLIER_PAYMENT"]
+              },
+              "remittance": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Short remittance text; detailed allocations travel in remittance advice. / Texto breve; aplicaciones detalladas viajan en el aviso de pago.",
+                "examples": ["INV-2026-00145"],
+                "maxLength": 140
+              }
+            },
+            "unevaluatedProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "method": {
+                      "const": "MOBILE_PAYMENT"
+                    }
+                  },
+                  "required": ["method"]
+                },
+                "then": {
+                  "properties": {
+                    "amount": {
+                      "properties": {
+                        "currency": {
+                          "const": "VES"
+                        }
+                      }
+                    },
+                    "destination": {
+                      "required": ["mobile_payment"]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "method": {
+                      "const": "CREDIT_TRANSFER"
+                    }
+                  },
+                  "required": ["method"]
+                },
+                "then": {
+                  "properties": {
+                    "destination": {
+                      "not": {
+                        "required": ["mobile_payment"]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "description": "One or more individually identified payments; batches are not assumed atomic. / Uno o mas pagos individuales; no se supone atomicidad del lote.",
+          "examples": [
+            [
+              {
+                "payment_id": "PAY-001",
+                "end_to_end_id": "E2E-20261001-001",
+                "creditor": {
+                  "party_id": "tenant-leti-01",
+                  "details": {
+                    "name": "Laboratorios Leti",
+                    "rif": "J-00000000-1"
+                  }
+                },
+                "destination": {
+                  "beneficiary_id": "beneficiary-leti"
+                },
+                "amount": {
+                  "value": "7087.50",
+                  "currency": "VES"
+                },
+                "method": "CREDIT_TRANSFER",
+                "remittance": "INV-2026-00145"
+              }
+            ]
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "examples": [
+        {
+          "document_info": {
+            "version": "1.0",
+            "document_number": "PAYRUN-001",
+            "created_at": "2026-10-01T10:00:00-04:00"
+          },
+          "idempotency_key": "payment-run-20261001-001",
+          "debtor_account_id": "acct-ve-operating",
+          "requested_execution_date": "2026-10-01",
+          "payments": [
+            {
+              "payment_id": "PAY-001",
+              "end_to_end_id": "E2E-20261001-001",
+              "creditor": {
+                "party_id": "tenant-leti-01",
+                "details": {
+                  "name": "Laboratorios Leti",
+                  "rif": "J-00000000-1"
+                }
+              },
+              "destination": {
+                "beneficiary_id": "beneficiary-leti"
+              },
+              "amount": {
+                "value": "7087.50",
+                "currency": "VES"
+              },
+              "method": "CREDIT_TRANSFER",
+              "remittance": "INV-2026-00145"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

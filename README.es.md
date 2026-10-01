@@ -29,6 +29,30 @@ Este repositorio es la **fuente canónica de verdad** para todos los formatos de
 
 El estándar FideX une el EDI empresarial B2B (GS1/AS5) con los requisitos fiscales venezolanos (SENIAT/SUDEBAN), permitiendo el intercambio de documentos seguro, trazable y legalmente conforme entre laboratorios, distribuidores (droguerías) y farmacias.
 
+## Perfil Financiero 1.0 (Borrador, Sin Publicar)
+
+El repositorio también define documentos financieros para empresas de todos los
+tamaños, con conceptos ISO 20022, SWIFT, GS1 y UN/EDIFACT en el sobre JSON FideX existente.
+Consultar la [especificación financiera](docs/es/14-perfil-financiero.md) y los
+[mapeos, requisitos de conectores y hoja de ruta](docs/es/15-interoperabilidad-financiera.md).
+Son contratos propuestos, no conexiones bancarias operativas ni certificación de estándares.
+
+| Documento | `document_type` | Esquema |
+|---|---|---|
+| Directorio de cuentas | `FIDEX_BANK_ACCOUNT_JSON` | [bank-account](schemas/bank-account/fidex-bank-account.schema.json) |
+| Estado / intradía / notificación | `FIDEX_ACCOUNT_REPORT_JSON` | [account-report](schemas/account-report/fidex-account-report.schema.json) |
+| Pago individual / lote | `FIDEX_PAYMENT_INSTRUCTION_JSON` | [payment-instruction](schemas/payment-instruction/fidex-payment-instruction.schema.json) |
+| Estado / devolución | `FIDEX_PAYMENT_STATUS_JSON` | [payment-status](schemas/payment-status/fidex-payment-status.schema.json) |
+| Solicitud de cobro | `FIDEX_COLLECTION_REQUEST_JSON` | [collection-request](schemas/collection-request/fidex-collection-request.schema.json) |
+| Aplicación a facturas y retenciones | `FIDEX_REMITTANCE_ADVICE_JSON` | [remittance-advice](schemas/remittance-advice/fidex-remittance-advice.schema.json) |
+| Conciliación banco-ERP | `FIDEX_RECONCILIATION_JSON` | [reconciliation](schemas/reconciliation/fidex-reconciliation.schema.json) |
+| Posición de caja en moneda nativa | `FIDEX_CASH_POSITION_JSON` | [cash-position](schemas/cash-position/fidex-cash-position.schema.json) |
+
+Los montos financieros son cadenas decimales exactas en su moneda real; los precios
+comerciales existentes se conservan. Empezar por el
+[pago a proveedor](examples/payment-instruction/01-payment-instruction.json) o ejecutar
+`make validate-finance`. `make validate-all` incluye ejemplos comerciales y financieros.
+
 ---
 
 ## 📋 Tipos de Documentos (v1.1 — Ciclo Fiscal Completo)

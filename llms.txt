@@ -2,7 +2,7 @@
 
 > This file follows the llms.txt convention (https://llmstxt.org).
 > It is a machine-readable summary of the repository for AI language models.
-> Version: v1.6.0 | Updated: 2026-03-09
+> Released version: v1.8.0 | Finance profile 1.0 draft: Unreleased | Updated: 2026-10-01
 
 ---
 
@@ -14,13 +14,41 @@ This is a **pure specification/documentation repository** — there is no applic
 
 **Tech stack**: JSON Schema 2020-12 · ajv-cli v5 · Prettier · GNU Make · Node.js ≥18
 
+## Finance Extension (Draft)
+
+Start with `docs/14-finance-profile.md` and `docs/15-finance-interoperability.md`;
+Spanish counterparts are `docs/es/14-perfil-financiero.md` and
+`docs/es/15-interoperabilidad-financiera.md`.
+
+Finance schema files use `schemas/{domain}/fidex-{domain}.schema.json`:
+
+| Domain | Routing type |
+|---|---|
+| bank-account | FIDEX_BANK_ACCOUNT_JSON |
+| account-report | FIDEX_ACCOUNT_REPORT_JSON |
+| payment-instruction | FIDEX_PAYMENT_INSTRUCTION_JSON |
+| payment-status | FIDEX_PAYMENT_STATUS_JSON |
+| collection-request | FIDEX_COLLECTION_REQUEST_JSON |
+| remittance-advice | FIDEX_REMITTANCE_ADVICE_JSON |
+| reconciliation | FIDEX_RECONCILIATION_JSON |
+| cash-position | FIDEX_CASH_POSITION_JSON |
+
+Shared types: `schemas/_common/finance.schema.json`, canonical URI
+`https://schemas.fidex.io/v1/common/finance#/$defs/{name}`. Positive and negative
+fixtures use the same domains under `examples/` and `examples/_invalid/`.
+`make validate-finance` checks finance positive fixtures; `make validate-all` checks
+all families. Finance amounts are decimal strings in their native currency, not
+commercial USD prices. J-MDN delivery is not bank settlement. Arithmetic, authority,
+idempotency and cross-document consistency are adapter requirements F01-F14, not
+JSON Schema guarantees. These contracts do not implement bank connections.
+
 ---
 
 ## Quick Start for Agents
 
 ```bash
 npm install
-make validate-all    # 15 positive ✅ + 8 negative ✅
+make validate-all    # supply-chain and finance structural conformance fixtures
 ```
 
 Key files to read first:
@@ -147,7 +175,7 @@ Valid JSON payloads that must pass `make validate`.
 - All schemas use `"unevaluatedProperties": false` — undeclared fields are rejected
 - All `required` string fields have `"minLength": 1` — empty strings are rejected
 - `$ref` URIs (`https://schemas.fidex.io/v1/common/...`) are resolved locally by ajv `-r` flag — they don't need to be live HTTP endpoints
-- Base currency is always **USD**; VES amounts are derived: `amount_ves = amount_usd × exchange_rate_applied`
+- Existing commercial pricing uses **USD** as base; finance amounts retain native account/settlement currency and exact decimal strings.
 - Venezuelan fiscal fields (`fiscal_totals_ves`, `fiscal_control`) are **optional** — their absence is valid for international documents
 - The FideX AS5 Hub reads **only** `kontext_routing` for routing — `payload` is opaque to the hub
 - Negative tests use inverted ajv exit-code logic: exit 1 (invalid) = test PASS

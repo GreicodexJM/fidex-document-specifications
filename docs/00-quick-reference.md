@@ -15,6 +15,14 @@
 | `GS1_DESPATCH_ADVICE_JSON` | `gs1-despatch-advice.schema.json` | `DESPATCH_ADVICE` |
 | `GS1_INVOICE_JSON` | `gs1-invoice.schema.json` | `INVOICE`, `CREDIT_NOTE`, `DEBIT_NOTE` |
 | `GS1_RETENTION_JSON` | `gs1-retention.schema.json` | `RETENTION_IVA`, `RETENTION_ISLR` |
+| `FIDEX_BANK_ACCOUNT_JSON` | `fidex-bank-account.schema.json` | Finance draft: account directory |
+| `FIDEX_ACCOUNT_REPORT_JSON` | `fidex-account-report.schema.json` | `STATEMENT`, `INTRADAY`, `NOTIFICATION` |
+| `FIDEX_PAYMENT_INSTRUCTION_JSON` | `fidex-payment-instruction.schema.json` | Finance draft: individual/batch payment |
+| `FIDEX_PAYMENT_STATUS_JSON` | `fidex-payment-status.schema.json` | Finance draft: per-payment events |
+| `FIDEX_COLLECTION_REQUEST_JSON` | `fidex-collection-request.schema.json` | Finance draft: request to pay |
+| `FIDEX_REMITTANCE_ADVICE_JSON` | `fidex-remittance-advice.schema.json` | Finance draft: invoice/retention allocations |
+| `FIDEX_RECONCILIATION_JSON` | `fidex-reconciliation.schema.json` | `MATCHED`, `PARTIAL`, `UNMATCHED`, `DISPUTED` |
+| `FIDEX_CASH_POSITION_JSON` | `fidex-cash-position.schema.json` | Finance draft: native-currency snapshot |
 | *(receipt)* | `gs1-jmdn.schema.json` | `NETWORK_DELIVERED`, `FISCAL_CLEARED` |
 
 ---
@@ -55,9 +63,6 @@ Every domain document (except J-MDN) wraps in `kontext_routing` + `payload`:
 ```json
 {
   "kontext_routing": {
-    "spec_version": "1.0",
-    "message_id": "MSG-<timestamp>-<seq>",
-    "timestamp": "2026-03-09T14:30:00Z",
     "tenant_id": "leti-ve",
     "receiver_id": "drogueria-xyz",
     "document_type": "GS1_INVOICE_JSON",
@@ -68,6 +73,15 @@ Every domain document (except J-MDN) wraps in `kontext_routing` + `payload`:
 ```
 
 J-MDN receipts are **flat** (no envelope wrapper) — see `schemas/jmdn/gs1-jmdn.schema.json`.
+
+The routing schema permits only the four fields above. Transport IDs/timestamps
+belong to AS5, not this closed routing object. Finance profile version and creation
+time live in `payload.document_info`.
+
+Finance uses exact decimal strings and native currencies. Its draft schema IDs are
+`https://schemas.fidex.io/v1/{domain}/schema`; see the
+[finance catalogue and rules](14-finance-profile.md). Bank acceptance, settlement and
+ERP posting are distinct from J-MDN delivery.
 
 ---
 
@@ -90,8 +104,9 @@ These fields are **optional** in all schemas. Documents without them are globall
 | Command | What it does |
 |---|---|
 | `make install` | Install npm deps (`ajv-cli`, `prettier`) |
-| `make validate` | Validate all 15 positive examples |
-| `make validate-negative` | Run 8 negative fixtures (must-fail) |
+| `make validate` | Validate all supply-chain and finance positive examples |
+| `make validate-negative` | Run all rejection fixtures after schema compilation and JSON parsing |
+| `make validate-finance` | Validate finance profile examples only |
 | `make validate-all` | Both positive + negative (`npm test`) |
 | `make validate-jmdn` | Validate J-MDN receipts only |
 | `make validate-one FILE=...` | Validate a single file |
@@ -117,7 +132,9 @@ Sender ──[JWE]──► Hub ──[JWE]──► Receiver
                observer_registration_id
 ```
 
-**Rule**: Sender cannot demand payment without a `FISCAL_CLEARED` J-MDN.
+**Existing fiscal workflow rule**: Sender cannot demand payment without a
+`FISCAL_CLEARED` J-MDN. This is not a finance-payment settlement state or a bank
+execution prerequisite; see the finance profile for its separate lifecycle.
 
 ---
 
@@ -160,3 +177,5 @@ Sender ──[JWE]──► Hub ──[JWE]──► Receiver
 | 10 | [Observer Node](10-government-observer-node.md) | [Nodo Observador](es/10-nodo-observador-gubernamental.md) |
 | 11 | [DLT / Merkle](11-dlt-merkle-anchoring.md) | [Anclaje DLT/Merkle](es/11-anclaje-dlt-merkle.md) |
 | 12 | [JSONata Maps](12-jsonata-maps.md) | [Mapas JSONata](es/12-mapas-jsonata.md) |
+| 14 | [Finance Profile](14-finance-profile.md) | [Perfil Financiero](es/14-perfil-financiero.md) |
+| 15 | [Finance Interoperability](15-finance-interoperability.md) | [Interoperabilidad Financiera](es/15-interoperabilidad-financiera.md) |

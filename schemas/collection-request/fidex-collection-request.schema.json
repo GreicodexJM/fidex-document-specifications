@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/collection-request/schema",
+  "title": "FideX Collection Request",
+  "description": "Collection Request, finance profile 1.0 draft. Semantic mappings are not standards certification. / Collection Request, borrador del perfil financiero 1.0. Los mapeos semanticos no certifican cumplimiento.",
+  "type": "object",
+  "required": ["kontext_routing", "payload"],
+  "properties": {
+    "kontext_routing": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.fidex.io/v1/common/kontext-routing"
+        },
+        {
+          "properties": {
+            "document_type": {
+              "const": "FIDEX_COLLECTION_REQUEST_JSON"
+            }
+          }
+        }
+      ],
+      "description": "Existing AS5 routing envelope. / Sobre AS5 de enrutamiento existente.",
+      "examples": [
+        {
+          "tenant_id": "tenant-leti-01",
+          "receiver_id": "company-example",
+          "document_type": "FIDEX_COLLECTION_REQUEST_JSON",
+          "correlation_id": "FIN-CYCLE-20261001"
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Finance business payload. / Datos financieros de negocio.",
+      "required": [
+        "document_info",
+        "idempotency_key",
+        "payment_id",
+        "payee_account_id",
+        "payer",
+        "amount",
+        "expires_at",
+        "related_documents"
+      ],
+      "properties": {
+        "document_info": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/documentInfo",
+          "description": "Document identity and profile version. / Identidad documental y version del perfil.",
+          "examples": [
+            {
+              "version": "1.0",
+              "document_number": "FIN-2026-001",
+              "created_at": "2026-10-01T10:00:00-04:00"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Stable collection creation key across retries. / Clave estable para crear el cobro entre reintentos.",
+          "examples": ["collection-20261001-001"]
+        },
+        "payment_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Collection item identity used in the payment status report. / Identidad del cobro usada en el reporte de estado.",
+          "examples": ["COLLECT-001"]
+        },
+        "payee_account_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Registered receiving account controlled by the authenticated creditor. / Cuenta receptora registrada bajo control del acreedor autenticado.",
+          "examples": ["acct-ve-receivable"]
+        },
+        "payer": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/party",
+          "description": "Party invited to pay; this document grants no debit authority. / Participante invitado a pagar; este documento no concede autorizacion de debito.",
+          "examples": [
+            {
+              "party_id": "company-example",
+              "details": {
+                "name": "Empresa Ejemplo, C.A.",
+                "rif": "J-12345678-9"
+              }
+            }
+          ]
+        },
+        "amount": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/positiveMoney",
+          "description": "Requested amount. / Monto solicitado.",
+          "examples": [
+            {
+              "value": "7087.50",
+              "currency": "VES"
+            }
+          ]
+        },
+        "expires_at": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+          "description": "Request expiry; settlement can still arrive later and must be recorded. / Vencimiento de la solicitud; una liquidacion posterior debe registrarse.",
+          "examples": ["2026-10-01T10:00:00-04:00"]
+        },
+        "related_documents": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/documentReference"
+          },
+          "description": "Scoped business documents explaining the request. / Documentos de negocio con alcance que explican la solicitud.",
+          "examples": [
+            [
+              {
+                "doc_type": "INVOICE",
+                "document_number": "INV-2026-00145",
+                "issuer_id": "tenant-leti-01"
+              }
+            ]
+          ]
+        },
+        "payment_url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional HTTPS payment page from a registered provider; no credentials in the URL. / Pagina HTTPS opcional de un proveedor registrado; sin credenciales en la URL.",
+          "examples": ["https://payments.example.test/requests/COLLECT-001"],
+          "format": "uri",
+          "pattern": "^https://"
+        }
+      },
+      "unevaluatedProperties": false,
+      "examples": [
+        {
+          "document_info": {
+            "version": "1.0",
+            "document_number": "COLLECTION-001",
+            "created_at": "2026-10-01T10:00:00-04:00"
+          },
+          "idempotency_key": "collection-20261001-001",
+          "payment_id": "COLLECT-001",
+          "payee_account_id": "acct-ve-receivable",
+          "payer": {
+            "party_id": "company-example",
+            "details": {
+              "name": "Empresa Ejemplo, C.A.",
+              "rif": "J-12345678-9"
+            }
+          },
+          "amount": {
+            "value": "7087.50",
+            "currency": "VES"
+          },
+          "expires_at": "2026-10-07T23:59:59-04:00",
+          "related_documents": [
+            {
+              "doc_type": "INVOICE",
+              "document_number": "INV-2026-00145",
+              "issuer_id": "tenant-leti-01"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

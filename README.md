@@ -30,6 +30,31 @@ This repository is the **canonical source of truth** for all business document p
 
 The FideX standard bridges enterprise B2B EDI (GS1/AS5) with Venezuelan fiscal requirements (SENIAT/SUDEBAN), enabling secure, traceable, and legally compliant document exchange between laboratories, distributors (droguerías), and pharmacies.
 
+## Finance Profile 1.0 (Draft, Unreleased)
+
+The repository now also defines finance documents for businesses of all sizes,
+using ISO 20022, SWIFT, GS1 and UN/EDIFACT concepts in the existing FideX JSON envelope.
+Read the [finance specification](docs/14-finance-profile.md) and
+[standards mapping, connector requirements and delivery roadmap](docs/15-finance-interoperability.md).
+Both have Spanish counterparts. These are draft contracts, not live bank integrations
+or a claim of standards certification.
+
+| Document | `document_type` | Schema |
+|---|---|---|
+| Bank account directory | `FIDEX_BANK_ACCOUNT_JSON` | [bank-account](schemas/bank-account/fidex-bank-account.schema.json) |
+| Statement / intraday / notification | `FIDEX_ACCOUNT_REPORT_JSON` | [account-report](schemas/account-report/fidex-account-report.schema.json) |
+| Individual / batch payment | `FIDEX_PAYMENT_INSTRUCTION_JSON` | [payment-instruction](schemas/payment-instruction/fidex-payment-instruction.schema.json) |
+| Payment status / return | `FIDEX_PAYMENT_STATUS_JSON` | [payment-status](schemas/payment-status/fidex-payment-status.schema.json) |
+| Request to pay | `FIDEX_COLLECTION_REQUEST_JSON` | [collection-request](schemas/collection-request/fidex-collection-request.schema.json) |
+| Invoice and retention allocation | `FIDEX_REMITTANCE_ADVICE_JSON` | [remittance-advice](schemas/remittance-advice/fidex-remittance-advice.schema.json) |
+| Bank-to-ERP reconciliation | `FIDEX_RECONCILIATION_JSON` | [reconciliation](schemas/reconciliation/fidex-reconciliation.schema.json) |
+| Native-currency cash position | `FIDEX_CASH_POSITION_JSON` | [cash-position](schemas/cash-position/fidex-cash-position.schema.json) |
+
+Finance amounts are exact decimal strings in their actual currency. Existing
+supply-chain pricing remains unchanged. Start with
+[a supplier payment](examples/payment-instruction/01-payment-instruction.json),
+or run `make validate-finance`. `make validate-all` includes both supply-chain and finance examples.
+
 ---
 
 ## 📋 Document Types (v1.1 — Full Fiscal Cycle)

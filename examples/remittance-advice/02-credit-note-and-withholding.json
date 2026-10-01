@@ -1,0 +1,77 @@
+{
+  "kontext_routing": {
+    "tenant_id": "company-example",
+    "receiver_id": "tenant-leti-01",
+    "document_type": "FIDEX_REMITTANCE_ADVICE_JSON",
+    "correlation_id": "FIN-CYCLE-20261001"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "REMIT-NET-001",
+      "created_at": "2026-10-01T10:00:00-04:00"
+    },
+    "payer": {
+      "party_id": "company-example",
+      "details": {
+        "name": "Empresa Ejemplo, C.A.",
+        "rif": "J-12345678-9"
+      }
+    },
+    "payee": {
+      "party_id": "tenant-leti-01",
+      "details": {
+        "name": "Laboratorios Leti",
+        "rif": "J-00000000-1"
+      }
+    },
+    "payment_reference": {
+      "document_number": "PAYRUN-NET-001",
+      "payment_id": "PAY-NET-001",
+      "sender_id": "company-example"
+    },
+    "settlement_date": "2026-10-01",
+    "settlement_amount": {
+      "value": "100.00",
+      "currency": "USD"
+    },
+    "allocations": [
+      {
+        "document": {
+          "doc_type": "INVOICE",
+          "document_number": "INV-NET-001",
+          "issuer_id": "supplier-example"
+        },
+        "settlement_amount": {
+          "value": "116.00",
+          "currency": "USD"
+        },
+        "effect": "ADD"
+      },
+      {
+        "document": {
+          "doc_type": "CREDIT_NOTE",
+          "document_number": "CN-NET-001",
+          "issuer_id": "supplier-example"
+        },
+        "settlement_amount": {
+          "value": "6.00",
+          "currency": "USD"
+        },
+        "effect": "SUBTRACT"
+      },
+      {
+        "document": {
+          "doc_type": "RETENTION_IVA",
+          "document_number": "RET-NET-001",
+          "issuer_id": "company-example"
+        },
+        "settlement_amount": {
+          "value": "10.00",
+          "currency": "USD"
+        },
+        "effect": "SUBTRACT"
+      }
+    ]
+  }
+}

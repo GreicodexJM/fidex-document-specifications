@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/account-report/schema",
+  "title": "FideX Bank Account Report",
+  "description": "Bank Account Report, finance profile 1.0 draft. Semantic mappings are not standards certification. / Bank Account Report, borrador del perfil financiero 1.0. Los mapeos semanticos no certifican cumplimiento.",
+  "type": "object",
+  "required": ["kontext_routing", "payload"],
+  "properties": {
+    "kontext_routing": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.fidex.io/v1/common/kontext-routing"
+        },
+        {
+          "properties": {
+            "document_type": {
+              "const": "FIDEX_ACCOUNT_REPORT_JSON"
+            }
+          }
+        }
+      ],
+      "description": "Existing AS5 routing envelope. / Sobre AS5 de enrutamiento existente.",
+      "examples": [
+        {
+          "tenant_id": "bank-adapter-example",
+          "receiver_id": "company-example",
+          "document_type": "FIDEX_ACCOUNT_REPORT_JSON",
+          "correlation_id": "FIN-CYCLE-20261001"
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Finance business payload. / Datos financieros de negocio.",
+      "required": [
+        "document_info",
+        "report_id",
+        "report_type",
+        "account_id",
+        "currency",
+        "period",
+        "page",
+        "source",
+        "balances",
+        "entries"
+      ],
+      "properties": {
+        "document_info": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/documentInfo",
+          "description": "Document identity and profile version. / Identidad documental y version del perfil.",
+          "examples": [
+            {
+              "version": "1.0",
+              "document_number": "FIN-2026-001",
+              "created_at": "2026-10-01T10:00:00-04:00"
+            }
+          ]
+        },
+        "report_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Bank report identity shared by all pages. / Identidad del reporte bancario compartida por todas las paginas.",
+          "examples": ["STATEMENT-20261001"]
+        },
+        "report_type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Report function; a notification is not a complete statement. / Funcion del reporte; una notificacion no es un estado completo.",
+          "examples": ["STATEMENT"],
+          "enum": ["STATEMENT", "INTRADAY", "NOTIFICATION"]
+        },
+        "account_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Registered tenant account. / Cuenta registrada del tenant.",
+          "examples": ["acct-ve-operating"]
+        },
+        "currency": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/currency",
+          "description": "Currency of every entry and balance. / Moneda de cada movimiento y saldo.",
+          "examples": ["VES"]
+        },
+        "period": {
+          "type": "object",
+          "description": "Inclusive source reporting interval. / Intervalo inclusivo del reporte origen.",
+          "required": ["from", "to"],
+          "properties": {
+            "from": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+              "description": "Interval start. / Inicio del intervalo.",
+              "examples": ["2026-10-01T10:00:00-04:00"]
+            },
+            "to": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+              "description": "Interval end. / Fin del intervalo.",
+              "examples": ["2026-10-01T10:00:00-04:00"]
+            }
+          },
+          "unevaluatedProperties": false,
+          "examples": [
+            {
+              "from": "2026-10-01T00:00:00-04:00",
+              "to": "2026-10-01T23:59:59-04:00"
+            }
+          ]
+        },
+        "page": {
+          "type": "object",
+          "description": "Pages must be assembled before completeness or balance checks. / Se deben reunir las paginas antes de validar integridad o saldos.",
+          "required": ["number", "last"],
+          "properties": {
+            "number": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "One-based page number. / Numero de pagina desde uno.",
+              "examples": [1]
+            },
+            "last": {
+              "type": "boolean",
+              "description": "True for the last page of this report. / True para la ultima pagina del reporte.",
+              "examples": [true]
+            }
+          },
+          "unevaluatedProperties": false,
+          "examples": [
+            {
+              "number": 1,
+              "last": true
+            }
+          ]
+        },
+        "source": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/source",
+          "description": "Bank report provenance. / Procedencia del reporte bancario.",
+          "examples": [
+            {
+              "system_id": "bank-adapter-example",
+              "message_id": "BANK-20261001-001",
+              "format": "BANK_API",
+              "received_at": "2026-10-01T10:00:00-04:00"
+            }
+          ]
+        },
+        "balances": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/balance"
+          },
+          "description": "Report-level balances repeated on each statement page; do not add across pages. / Saldos del reporte repetidos por pagina; no sumarlos entre paginas.",
+          "examples": [
+            [
+              {
+                "type": "OPENING_BOOKED",
+                "amount": {
+                  "value": "20000.00",
+                  "currency": "VES"
+                },
+                "direction": "CREDIT",
+                "as_of": "2026-10-01T00:00:00-04:00"
+              },
+              {
+                "type": "CLOSING_BOOKED",
+                "amount": {
+                  "value": "12912.50",
+                  "currency": "VES"
+                },
+                "direction": "CREDIT",
+                "as_of": "2026-10-01T23:59:59-04:00"
+              }
+            ]
+          ]
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "description": "One bank entry from the account owner's perspective; pending is not booked. / Un movimiento desde la perspectiva del titular; pendiente no es contabilizado.",
+            "required": ["entry_id", "amount", "direction", "status"],
+            "properties": {
+              "entry_id": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+                "description": "Stable source entry key, unique per account across reports. / Clave estable del movimiento origen, unica por cuenta entre reportes.",
+                "examples": ["ENTRY-001"]
+              },
+              "amount": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                "description": "Unsigned bank amount in the account currency. / Monto bancario sin signo en moneda de la cuenta.",
+                "examples": [
+                  {
+                    "value": "7087.50",
+                    "currency": "VES"
+                  }
+                ]
+              },
+              "direction": {
+                "type": "string",
+                "minLength": 1,
+                "description": "CREDIT increases and DEBIT decreases the account balance. / CREDIT aumenta y DEBIT disminuye el saldo de la cuenta.",
+                "examples": ["CREDIT"],
+                "enum": ["CREDIT", "DEBIT"]
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Posting state in the source bank. / Estado contable en el banco origen.",
+                "examples": ["BOOKED"],
+                "enum": ["BOOKED", "PENDING"]
+              },
+              "booking_date": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/date",
+                "description": "Date booked by the bank, required for BOOKED. / Fecha contabilizada por el banco, obligatoria para BOOKED.",
+                "examples": ["2026-10-01"]
+              },
+              "value_date": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/date",
+                "description": "Value date when provided by the bank. / Fecha valor cuando el banco la informa.",
+                "examples": ["2026-10-01"]
+              },
+              "bank_reference": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+                "description": "Bank-provided reference; may be non-unique. / Referencia del banco; puede repetirse.",
+                "examples": ["BANK-PAY-001"]
+              },
+              "end_to_end_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Originator payment reference when preserved by the bank. / Referencia del originador cuando el banco la conserva.",
+                "examples": ["E2E-20261001-001"],
+                "maxLength": 35
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unmodified source transaction description. / Descripcion original del movimiento.",
+                "examples": ["Pago INV-2026-00145"]
+              },
+              "counterparty": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/party",
+                "description": "Identified counterparty when known. / Contraparte identificada cuando se conoce.",
+                "examples": [
+                  {
+                    "party_id": "tenant-leti-01",
+                    "details": {
+                      "name": "Laboratorios Leti",
+                      "rif": "J-00000000-1"
+                    }
+                  }
+                ]
+              },
+              "is_reversal": {
+                "type": "boolean",
+                "description": "True marks a reversal; direction already states its balance effect. / True indica reverso; direction ya expresa su efecto en el saldo.",
+                "examples": [true]
+              },
+              "original_entry_id": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+                "description": "Original entry when the source identifies the reversal link. / Movimiento original cuando el origen identifica el vinculo del reverso.",
+                "examples": ["ENTRY-000"]
+              }
+            },
+            "unevaluatedProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "BOOKED"
+                    }
+                  },
+                  "required": ["status"]
+                },
+                "then": {
+                  "required": ["booking_date"]
+                }
+              },
+              {
+                "if": {
+                  "required": ["original_entry_id"]
+                },
+                "then": {
+                  "properties": {
+                    "is_reversal": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            ],
+            "dependentRequired": {
+              "original_entry_id": ["is_reversal"]
+            }
+          },
+          "description": "Bank entries for this page only. / Movimientos bancarios solo de esta pagina.",
+          "examples": [
+            [
+              {
+                "entry_id": "ENTRY-001",
+                "amount": {
+                  "value": "7087.50",
+                  "currency": "VES"
+                },
+                "direction": "DEBIT",
+                "status": "BOOKED",
+                "booking_date": "2026-10-01",
+                "value_date": "2026-10-01",
+                "bank_reference": "BANK-PAY-001",
+                "end_to_end_id": "E2E-20261001-001",
+                "description": "Pago INV-2026-00145"
+              }
+            ]
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "report_type": {
+                "const": "STATEMENT"
+              }
+            },
+            "required": ["report_type"]
+          },
+          "then": {
+            "properties": {
+              "balances": {
+                "allOf": [
+                  {
+                    "contains": {
+                      "properties": {
+                        "type": {
+                          "const": "OPENING_BOOKED"
+                        }
+                      },
+                      "required": ["type"]
+                    }
+                  },
+                  {
+                    "contains": {
+                      "properties": {
+                        "type": {
+                          "const": "CLOSING_BOOKED"
+                        }
+                      },
+                      "required": ["type"]
+                    }
+                  }
+                ]
+              },
+              "entries": {
+                "items": {
+                  "properties": {
+                    "status": {
+                      "const": "BOOKED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "report_type": {
+                "const": "NOTIFICATION"
+              }
+            },
+            "required": ["report_type"]
+          },
+          "then": {
+            "properties": {
+              "entries": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "document_info": {
+            "version": "1.0",
+            "document_number": "REPORT-001",
+            "created_at": "2026-10-02T00:05:00-04:00"
+          },
+          "report_id": "STATEMENT-20261001",
+          "report_type": "STATEMENT",
+          "account_id": "acct-ve-operating",
+          "currency": "VES",
+          "period": {
+            "from": "2026-10-01T00:00:00-04:00",
+            "to": "2026-10-01T23:59:59-04:00"
+          },
+          "page": {
+            "number": 1,
+            "last": true
+          },
+          "source": {
+            "system_id": "bank-adapter-example",
+            "message_id": "BANK-20261001-001",
+            "format": "BANK_API",
+            "received_at": "2026-10-02T00:04:00-04:00"
+          },
+          "balances": [
+            {
+              "type": "OPENING_BOOKED",
+              "amount": {
+                "value": "20000.00",
+                "currency": "VES"
+              },
+              "direction": "CREDIT",
+              "as_of": "2026-10-01T00:00:00-04:00"
+            },
+            {
+              "type": "CLOSING_BOOKED",
+              "amount": {
+                "value": "12912.50",
+                "currency": "VES"
+              },
+              "direction": "CREDIT",
+              "as_of": "2026-10-01T23:59:59-04:00"
+            }
+          ],
+          "entries": [
+            {
+              "entry_id": "ENTRY-001",
+              "amount": {
+                "value": "7087.50",
+                "currency": "VES"
+              },
+              "direction": "DEBIT",
+              "status": "BOOKED",
+              "booking_date": "2026-10-01",
+              "value_date": "2026-10-01",
+              "bank_reference": "BANK-PAY-001",
+              "end_to_end_id": "E2E-20261001-001",
+              "description": "Pago INV-2026-00145"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

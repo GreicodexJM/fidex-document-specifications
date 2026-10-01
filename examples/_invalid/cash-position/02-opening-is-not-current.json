@@ -1,0 +1,33 @@
+{
+  "kontext_routing": {
+    "tenant_id": "company-example",
+    "receiver_id": "erp-example",
+    "document_type": "FIDEX_CASH_POSITION_JSON",
+    "correlation_id": "FIN-CYCLE-20261001"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "CASH-001",
+      "created_at": "2026-10-02T09:00:00-04:00"
+    },
+    "as_of": "2026-10-02T09:00:00-04:00",
+    "positions": [
+      {
+        "account_id": "acct-ve-operating",
+        "report_document_number": "REPORT-001",
+        "balances": [
+          {
+            "type": "OPENING_BOOKED",
+            "amount": {
+              "value": "12912.50",
+              "currency": "VES"
+            },
+            "direction": "CREDIT",
+            "as_of": "2026-10-01T23:59:59-04:00"
+          }
+        ]
+      }
+    ]
+  }
+}

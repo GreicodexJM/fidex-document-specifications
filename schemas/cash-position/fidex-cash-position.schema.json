@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/cash-position/schema",
+  "title": "FideX Cash Position",
+  "description": "Cash Position, finance profile 1.0 draft. Semantic mappings are not standards certification. / Cash Position, borrador del perfil financiero 1.0. Los mapeos semanticos no certifican cumplimiento.",
+  "type": "object",
+  "required": ["kontext_routing", "payload"],
+  "properties": {
+    "kontext_routing": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.fidex.io/v1/common/kontext-routing"
+        },
+        {
+          "properties": {
+            "document_type": {
+              "const": "FIDEX_CASH_POSITION_JSON"
+            }
+          }
+        }
+      ],
+      "description": "Existing AS5 routing envelope. / Sobre AS5 de enrutamiento existente.",
+      "examples": [
+        {
+          "tenant_id": "company-example",
+          "receiver_id": "erp-example",
+          "document_type": "FIDEX_CASH_POSITION_JSON",
+          "correlation_id": "FIN-CYCLE-20261001"
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Finance business payload. / Datos financieros de negocio.",
+      "required": ["document_info", "as_of", "positions"],
+      "properties": {
+        "document_info": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/documentInfo",
+          "description": "Document identity and profile version. / Identidad documental y version del perfil.",
+          "examples": [
+            {
+              "version": "1.0",
+              "document_number": "FIN-2026-001",
+              "created_at": "2026-10-01T10:00:00-04:00"
+            }
+          ]
+        },
+        "as_of": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+          "description": "Consolidation cut-off; individual observations may be older. / Corte de consolidacion; las observaciones individuales pueden ser anteriores.",
+          "examples": ["2026-10-01T10:00:00-04:00"]
+        },
+        "positions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "description": "One account position. / Posicion de una cuenta.",
+            "required": ["account_id", "report_document_number", "balances"],
+            "properties": {
+              "account_id": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+                "description": "Registered account identity, unique within this snapshot. / Cuenta registrada, unica en esta instantanea.",
+                "examples": ["acct-ve-operating"]
+              },
+              "report_document_number": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+                "description": "Source account report document. / Documento origen del reporte de cuenta.",
+                "examples": ["REPORT-001"]
+              },
+              "balances": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/balance",
+                  "allOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "enum": ["CLOSING_BOOKED", "INTERIM_BOOKED", "AVAILABLE"]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "description": "Book and available balances; never sum different balance types. / Saldos contables y disponibles; nunca sumar tipos distintos.",
+                "examples": [
+                  [
+                    {
+                      "type": "CLOSING_BOOKED",
+                      "amount": {
+                        "value": "12912.50",
+                        "currency": "VES"
+                      },
+                      "direction": "CREDIT",
+                      "as_of": "2026-10-01T23:59:59-04:00"
+                    }
+                  ]
+                ]
+              }
+            },
+            "unevaluatedProperties": false
+          },
+          "description": "Selected account balances in native currency; freshness remains visible. / Saldos seleccionados de cuentas en moneda nativa; se conserva su antiguedad.",
+          "examples": [
+            [
+              {
+                "account_id": "acct-ve-operating",
+                "report_document_number": "REPORT-001",
+                "balances": [
+                  {
+                    "type": "CLOSING_BOOKED",
+                    "amount": {
+                      "value": "12912.50",
+                      "currency": "VES"
+                    },
+                    "direction": "CREDIT",
+                    "as_of": "2026-10-01T23:59:59-04:00"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "examples": [
+        {
+          "document_info": {
+            "version": "1.0",
+            "document_number": "CASH-001",
+            "created_at": "2026-10-02T09:00:00-04:00"
+          },
+          "as_of": "2026-10-02T09:00:00-04:00",
+          "positions": [
+            {
+              "account_id": "acct-ve-operating",
+              "report_document_number": "REPORT-001",
+              "balances": [
+                {
+                  "type": "CLOSING_BOOKED",
+                  "amount": {
+                    "value": "12912.50",
+                    "currency": "VES"
+                  },
+                  "direction": "CREDIT",
+                  "as_of": "2026-10-01T23:59:59-04:00"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

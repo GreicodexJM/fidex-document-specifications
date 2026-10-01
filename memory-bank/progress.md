@@ -2,6 +2,14 @@
 
 ## What Works ✅
 
+### Finance Profile 1.0 Draft (Unreleased)
+- [x] Eight finance schemas: bank accounts, account reports, payment instructions, payment status, collection requests, remittance advice, reconciliation and cash position
+- [x] Shared exact-money, account, source, party, allocation and FX types
+- [x] Routing registry and Makefile integration for `fidex-` finance schemas
+- [x] Final validation: 36 valid examples + 37 rejection fixtures; `make lint` passes
+- [x] 178 embedded schema examples, sample decimal arithmetic and 14 guide links verified
+- [ ] Bank-specific connectors, authorization service, semantic validators and mapping certification (outside this repository)
+
 ### Core Specification (v1.0.0)
 - [x] `GS1_CUSTOMER_MASTER_JSON` — schema + example + docs
 - [x] `GS1_CATALOG_JSON` (DELTA_UPDATE + FULL_SYNC) — schema + 2 examples + docs
@@ -98,8 +106,10 @@
 
 ## Current Status
 
-**Repository**: Stable — 15 positive examples + 8 negative examples all pass `make validate-all`. AI agent tooling in place.
-**Documentation**: Complete for EN docs 01–12; ES docs 01–09 (10–12 pending)
+**Repository**: Released package v1.8.0 with finance profile 1.0 draft under Unreleased.
+36 positive examples + 37 rejection fixtures pass `make validate-all` (2026-10-01).
+**Documentation**: Finance docs 14–15 have complete English/Spanish counterparts.
+Historical milestone and known-issue entries below reflect their original dates.
 **CI/CD**: GitHub Actions runs `validate` + `validate-negative` + `lint` on every push to main/develop
 **Format validation**: ENABLED — `ajv-formats` installed, `-c ajv-formats` in Makefile
 

@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/bank-account/schema",
+  "title": "FideX Bank Account Directory",
+  "description": "Bank Account Directory, finance profile 1.0 draft. Semantic mappings are not standards certification. / Bank Account Directory, borrador del perfil financiero 1.0. Los mapeos semanticos no certifican cumplimiento.",
+  "type": "object",
+  "required": ["kontext_routing", "payload"],
+  "properties": {
+    "kontext_routing": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.fidex.io/v1/common/kontext-routing"
+        },
+        {
+          "properties": {
+            "document_type": {
+              "const": "FIDEX_BANK_ACCOUNT_JSON"
+            }
+          }
+        }
+      ],
+      "description": "Existing AS5 routing envelope. / Sobre AS5 de enrutamiento existente.",
+      "examples": [
+        {
+          "tenant_id": "bank-adapter-example",
+          "receiver_id": "company-example",
+          "document_type": "FIDEX_BANK_ACCOUNT_JSON",
+          "correlation_id": "FIN-CYCLE-20261001"
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Finance business payload. / Datos financieros de negocio.",
+      "required": ["document_info", "connection_id", "source", "accounts"],
+      "properties": {
+        "document_info": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/documentInfo",
+          "description": "Document identity and profile version. / Identidad documental y version del perfil.",
+          "examples": [
+            {
+              "version": "1.0",
+              "document_number": "FIN-2026-001",
+              "created_at": "2026-10-01T10:00:00-04:00"
+            }
+          ]
+        },
+        "connection_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Authorized bank connector connection; contains no credentials. / Conexion autorizada del conector bancario; no contiene credenciales.",
+          "examples": ["conn-ve-example"]
+        },
+        "source": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/source",
+          "description": "Directory source. / Origen del directorio.",
+          "examples": [
+            {
+              "system_id": "bank-adapter-example",
+              "message_id": "BANK-20261001-001",
+              "format": "BANK_API",
+              "received_at": "2026-10-01T10:00:00-04:00"
+            }
+          ]
+        },
+        "accounts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "description": "Account directory record. / Registro del directorio de cuentas.",
+            "required": ["account", "status", "capabilities"],
+            "properties": {
+              "account": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/account",
+                "description": "Registered account. / Cuenta registrada.",
+                "examples": [
+                  {
+                    "account_id": "acct-ve-operating",
+                    "owner": {
+                      "party_id": "company-example",
+                      "details": {
+                        "name": "Empresa Ejemplo, C.A.",
+                        "rif": "J-12345678-9"
+                      }
+                    },
+                    "currency": "VES",
+                    "institution": {
+                      "institution_id": "bank-example-ve",
+                      "country": "VE",
+                      "national_bank_code": "0102"
+                    },
+                    "identification": {
+                      "scheme": "VE_ACCOUNT",
+                      "value": "01020000000000000001"
+                    }
+                  }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Availability reported by the account provider. / Disponibilidad informada por el proveedor de cuentas.",
+                "examples": ["ACTIVE"],
+                "enum": ["ACTIVE", "BLOCKED", "CLOSED"]
+              },
+              "capabilities": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Capability. / Capacidad.",
+                  "examples": ["BALANCES"],
+                  "enum": [
+                    "BALANCES",
+                    "TRANSACTIONS",
+                    "CREDIT_TRANSFER",
+                    "MOBILE_PAYMENT",
+                    "REQUEST_TO_PAY"
+                  ]
+                },
+                "description": "Supported operations; this is not an authorization grant. / Operaciones soportadas; esto no concede autorizacion.",
+                "examples": [["BALANCES", "TRANSACTIONS"]],
+                "uniqueItems": true
+              }
+            },
+            "unevaluatedProperties": false
+          },
+          "description": "Account records changed in this update; omission never deletes an account. / Cuentas modificadas en esta actualizacion; omitir nunca elimina una cuenta.",
+          "examples": [
+            [
+              {
+                "account": {
+                  "account_id": "acct-ve-operating",
+                  "owner": {
+                    "party_id": "company-example",
+                    "details": {
+                      "name": "Empresa Ejemplo, C.A.",
+                      "rif": "J-12345678-9"
+                    }
+                  },
+                  "currency": "VES",
+                  "institution": {
+                    "institution_id": "bank-example-ve",
+                    "country": "VE",
+                    "national_bank_code": "0102"
+                  },
+                  "identification": {
+                    "scheme": "VE_ACCOUNT",
+                    "value": "01020000000000000001"
+                  }
+                },
+                "status": "ACTIVE",
+                "capabilities": ["BALANCES", "TRANSACTIONS", "CREDIT_TRANSFER"]
+              }
+            ]
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "examples": [
+        {
+          "document_info": {
+            "version": "1.0",
+            "document_number": "ACCOUNTS-001",
+            "created_at": "2026-10-01T10:00:00-04:00"
+          },
+          "connection_id": "conn-ve-example",
+          "source": {
+            "system_id": "bank-adapter-example",
+            "message_id": "BANK-20261001-001",
+            "format": "BANK_API",
+            "received_at": "2026-10-01T10:00:00-04:00"
+          },
+          "accounts": [
+            {
+              "account": {
+                "account_id": "acct-ve-operating",
+                "owner": {
+                  "party_id": "company-example",
+                  "details": {
+                    "name": "Empresa Ejemplo, C.A.",
+                    "rif": "J-12345678-9"
+                  }
+                },
+                "currency": "VES",
+                "institution": {
+                  "institution_id": "bank-example-ve",
+                  "country": "VE",
+                  "national_bank_code": "0102"
+                },
+                "identification": {
+                  "scheme": "VE_ACCOUNT",
+                  "value": "01020000000000000001"
+                }
+              },
+              "status": "ACTIVE",
+              "capabilities": ["BALANCES", "TRANSACTIONS", "CREDIT_TRANSFER"]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,47 @@
+{
+  "kontext_routing": {
+    "tenant_id": "bank-adapter-example",
+    "receiver_id": "company-example",
+    "document_type": "FIDEX_PAYMENT_STATUS_JSON",
+    "correlation_id": "FIN-CYCLE-20261001"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "STATUS-BATCH-001",
+      "created_at": "2026-10-01T10:00:00-04:00"
+    },
+    "original_document_type": "FIDEX_PAYMENT_INSTRUCTION_JSON",
+    "original_document_number": "PAYRUN-BATCH-001",
+    "original_sender_id": "company-example",
+    "source": {
+      "system_id": "bank-adapter-example",
+      "message_id": "BANK-20261001-001",
+      "format": "BANK_API",
+      "received_at": "2026-10-01T10:00:00-04:00"
+    },
+    "events": [
+      {
+        "event_id": "EVENT-001",
+        "payment_id": "PAY-001",
+        "status": "SETTLED",
+        "occurred_at": "2026-10-01T10:00:00-04:00",
+        "bank_reference": "BANK-PAY-001",
+        "settled_amount": {
+          "value": "7087.50",
+          "currency": "VES"
+        }
+      },
+      {
+        "event_id": "EVENT-002",
+        "payment_id": "PAY-002",
+        "status": "REJECTED",
+        "occurred_at": "2026-10-01T10:00:00-04:00",
+        "reason": {
+          "code": "INSUFFICIENT_FUNDS",
+          "message": "Insufficient balance for this item."
+        }
+      }
+    ]
+  }
+}

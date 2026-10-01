@@ -1,0 +1,46 @@
+{
+  "kontext_routing": {
+    "tenant_id": "bank-adapter-example",
+    "receiver_id": "company-example",
+    "document_type": "FIDEX_BANK_ACCOUNT_JSON",
+    "correlation_id": "FIN-CYCLE-20261001"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "ACCOUNTS-US-001",
+      "created_at": "2026-10-01T10:00:00-04:00"
+    },
+    "connection_id": "conn-us-example",
+    "source": {
+      "system_id": "bank-adapter-example",
+      "message_id": "BANK-20261001-001",
+      "format": "BANK_API",
+      "received_at": "2026-10-01T10:00:00-04:00"
+    },
+    "accounts": [
+      {
+        "account": {
+          "account_id": "acct-us-operating",
+          "owner": {
+            "party_id": "company-example",
+            "details": {
+              "name": "Example Company Inc."
+            }
+          },
+          "currency": "USD",
+          "institution": {
+            "institution_id": "bank-example-us",
+            "country": "US"
+          },
+          "identification": {
+            "scheme": "TOKEN",
+            "value": "bank-scoped-reference-001"
+          }
+        },
+        "status": "ACTIVE",
+        "capabilities": ["BALANCES", "TRANSACTIONS", "CREDIT_TRANSFER"]
+      }
+    ]
+  }
+}

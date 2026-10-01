@@ -15,13 +15,54 @@ These examples are **intentionally invalid**. Each one is designed to trigger a 
 | `despatch-advice/01-bad-sscc.json` | `gs1-despatch-advice.schema.json` | `pattern` violation | SSCC `"1234567890"` (10 digits) does not match `^[0-9]{18}$` → must fail |
 | `jmdn/01-fiscal-no-merkle.json` | `gs1-jmdn.schema.json` | `if/then/else` enforcement | `FISCAL_CLEARED` without `merkle_proof` violates else-branch → must fail |
 
+## Finance Profile Rejection Matrix (Unreleased)
+
+The finance fixtures test structural rules. Cross-document arithmetic, authority,
+idempotency and bank evidence require the behavioral acceptance cases F01-F14 in
+`docs/14-finance-profile.md`; they are not JSON Schema tests.
+
+| File | Rule violated |
+|---|---|
+| `bank-account/01-invalid-ve-account.json` | VE_ACCOUNT must contain 20 digits |
+| `bank-account/02-credentials-not-allowed.json` | Account object rejects a password field |
+| `account-report/01-statement-without-closing.json` | Statement requires a closing booked balance |
+| `account-report/02-booked-without-booking-date.json` | BOOKED entry requires booking_date |
+| `account-report/03-negative-amount.json` | Money magnitude must be unsigned |
+| `account-report/04-pending-in-statement.json` | Statement cannot contain pending entries |
+| `account-report/05-standard-without-version.json` | Standards provenance requires exact format_version |
+| `payment-instruction/01-numeric-money.json` | Money value must be a decimal string |
+| `payment-instruction/02-zero-payment.json` | Payment amount must be positive |
+| `payment-instruction/03-no-idempotency-key.json` | Instruction requires idempotency_key |
+| `payment-instruction/04-mobile-without-destination.json` | Mobile payment requires explicit mobile destination |
+| `payment-instruction/05-empty-batch.json` | Batch requires at least one payment |
+| `payment-instruction/06-ambiguous-destination.json` | Destination must select exactly one addressing mode |
+| `payment-instruction/07-wrong-routing-type.json` | Envelope type must match the selected domain schema |
+| `payment-instruction/08-unknown-nested-field.json` | Payment item rejects undeclared nested fields |
+| `payment-status/01-settled-without-bank-reference.json` | SETTLED requires bank reference |
+| `payment-status/02-rejection-without-reason.json` | REJECTED requires a reason |
+| `payment-status/03-return-without-original.json` | RETURNED requires original bank reference |
+| `payment-status/04-rejected-with-settlement.json` | Non-SETTLED event cannot assert settled_amount |
+| `collection-request/01-no-document-reference.json` | Collection requires business document references |
+| `collection-request/02-insecure-payment-url.json` | Payment URL must use HTTPS |
+| `remittance-advice/01-fx-without-source-amount.json` | Exchange rate requires document_amount |
+| `remittance-advice/02-empty-allocations.json` | Remittance requires allocations |
+| `reconciliation/01-matched-with-residual.json` | MATCHED requires zero residual |
+| `reconciliation/02-posted-without-erp-reference.json` | POSTED requires ERP posting reference |
+| `reconciliation/03-unmatched-with-allocations.json` | UNMATCHED cannot contain actual allocations |
+| `cash-position/01-no-positions.json` | Cash position requires at least one account |
+| `cash-position/02-opening-is-not-current.json` | Cash position excludes historical opening balances |
+
 ## Running
 
 ```bash
 make validate-negative
 ```
 
-Expected output (8 fixtures, all domains covered):
+Current suite: 37 rejection fixtures (9 supply-chain and 28 finance). Before each
+domain, the runner compiles the schema; before each rejection check, it parses JSON.
+Infrastructure or syntax errors fail the suite rather than count as intended rejections.
+
+Example output excerpt:
 ```
 → Running negative validation tests...
 ✅  examples/_invalid/invoice/01-credit-note-no-related.json correctly rejected by schema
@@ -40,7 +81,7 @@ Expected output (8 fixtures, all domains covered):
 
 1. Create a file under `examples/_invalid/{domain}/`
 2. The `{domain}` must match an existing schema directory:
-   `invoice`, `order`, `retention`, `catalog`, `customer-master`, `despatch-advice`, `jmdn`
+   existing supply-chain domains or a finance domain from `FINANCE_DOMAINS` in the Makefile
 3. Document the violated rule in this README's test matrix above
 4. Run `make validate-negative` to confirm the example fails as expected
 5. Run `make validate-all` to confirm all positive examples still pass
@@ -51,8 +92,16 @@ Expected output (8 fixtures, all domains covered):
 |---|---|---|---|
 | `customer-master` | 1 | 1 | required field |
 | `catalog` | 2 | 1 | enum violation |
-| `order` | 3 | 1 | if/then enforcement |
+| `order` | 4 | 2 | if/then and product identity |
 | `despatch-advice` | 1 | 1 | pattern (SSCC) |
 | `invoice` | 4 | 2 | if/then + minLength |
 | `retention` | 2 | 1 | pattern (period) |
 | `jmdn` | 2 | 1 | if/then/else |
+| `bank-account` | 2 | 2 | account syntax and closed account object |
+| `account-report` | 3 | 5 | balances, booking, amount, report type and source version |
+| `payment-instruction` | 4 | 8 | exact money, idempotency presence, destinations, batches and closed objects |
+| `payment-status` | 4 | 4 | settlement, rejection and return evidence fields |
+| `collection-request` | 1 | 2 | document references and HTTPS |
+| `remittance-advice` | 2 | 2 | allocations and paired FX fields |
+| `reconciliation` | 2 | 3 | residual, posting reference and match state |
+| `cash-position` | 2 | 2 | nonempty positions and current balance types |

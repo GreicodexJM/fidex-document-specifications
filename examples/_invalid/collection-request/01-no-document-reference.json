@@ -1,0 +1,31 @@
+{
+  "kontext_routing": {
+    "tenant_id": "tenant-leti-01",
+    "receiver_id": "company-example",
+    "document_type": "FIDEX_COLLECTION_REQUEST_JSON",
+    "correlation_id": "FIN-CYCLE-20261001"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "COLLECTION-001",
+      "created_at": "2026-10-01T10:00:00-04:00"
+    },
+    "idempotency_key": "collection-20261001-001",
+    "payment_id": "COLLECT-001",
+    "payee_account_id": "acct-ve-receivable",
+    "payer": {
+      "party_id": "company-example",
+      "details": {
+        "name": "Empresa Ejemplo, C.A.",
+        "rif": "J-12345678-9"
+      }
+    },
+    "amount": {
+      "value": "7087.50",
+      "currency": "VES"
+    },
+    "expires_at": "2026-10-07T23:59:59-04:00",
+    "related_documents": []
+  }
+}

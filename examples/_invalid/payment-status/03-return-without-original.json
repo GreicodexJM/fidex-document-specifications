@@ -1,0 +1,41 @@
+{
+  "kontext_routing": {
+    "tenant_id": "bank-adapter-example",
+    "receiver_id": "company-example",
+    "document_type": "FIDEX_PAYMENT_STATUS_JSON",
+    "correlation_id": "FIN-CYCLE-20261001"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "STATUS-001",
+      "created_at": "2026-10-01T10:00:00-04:00"
+    },
+    "original_document_type": "FIDEX_PAYMENT_INSTRUCTION_JSON",
+    "original_document_number": "PAYRUN-001",
+    "original_sender_id": "company-example",
+    "source": {
+      "system_id": "bank-adapter-example",
+      "message_id": "BANK-20261001-001",
+      "format": "BANK_API",
+      "received_at": "2026-10-01T10:00:00-04:00"
+    },
+    "events": [
+      {
+        "event_id": "EV-RETURN",
+        "payment_id": "PAY-001",
+        "status": "RETURNED",
+        "occurred_at": "2026-10-01T10:00:00-04:00",
+        "bank_reference": "BANK-RETURN",
+        "returned_amount": {
+          "value": "10.00",
+          "currency": "VES"
+        },
+        "reason": {
+          "code": "RETURN",
+          "message": "Returned."
+        }
+      }
+    ]
+  }
+}

@@ -1,6 +1,26 @@
 # Active Context — FideX Document Specifications
 
-## Current Version: v1.7.0
+## Current Version: v1.8.0; finance profile 1.0 draft (Unreleased)
+
+## Finance Draft Added (2026-10-01)
+
+- Added eight `FIDEX_*_JSON` finance document families and shared finance primitives.
+- Preserves the four-field routing envelope, existing supply-chain schemas and URI references.
+- Finance amounts use decimal strings in native currency; the commercial USD pricing convention is not a bank-account constraint.
+- Finance documents use `fidex-` filenames because they are FideX profiles, not certified GS1 messages.
+- English and Spanish finance specification, mapping guide, connector acceptance rules and product roadmap accompany the schemas.
+- Baseline verified with Node 22: 16 positive and 9 negative examples (older counts below are historical).
+- Final validation: 36 positive examples (20 finance) and 37 rejection fixtures (28 finance) pass `make validate-all`; `make lint` passes.
+- Audited 170 finance property definitions and validated all 178 embedded schema examples. Sample statement, FX and remittance arithmetic and 14 new-guide internal links verified.
+- `validate-one` handles `fidex-` filenames and `./` paths; the negative runner fails on schema-compiler/tool errors instead of treating them as expected rejection.
+- Bank adapters, business-rule validation, authorization and standards conformance testing remain implementation work outside this specification repository.
+
+Next: review the draft with a pilot bank/ERP team, select a contracted bank feed,
+pin its exact interface/profile, and implement acceptance rules F01-F14 in the
+adapter repository. See `docs/15-finance-interoperability.md`. No release version
+was bumped, no bank integration was deployed, and no standards certification is claimed.
+
+The historical v1.7 notes below predate the released v1.8 product-identifier change.
 
 ---
 

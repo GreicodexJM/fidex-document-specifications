@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/remittance-advice/schema",
+  "title": "FideX Remittance Advice",
+  "description": "Remittance Advice, finance profile 1.0 draft. Semantic mappings are not standards certification. / Remittance Advice, borrador del perfil financiero 1.0. Los mapeos semanticos no certifican cumplimiento.",
+  "type": "object",
+  "required": ["kontext_routing", "payload"],
+  "properties": {
+    "kontext_routing": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.fidex.io/v1/common/kontext-routing"
+        },
+        {
+          "properties": {
+            "document_type": {
+              "const": "FIDEX_REMITTANCE_ADVICE_JSON"
+            }
+          }
+        }
+      ],
+      "description": "Existing AS5 routing envelope. / Sobre AS5 de enrutamiento existente.",
+      "examples": [
+        {
+          "tenant_id": "company-example",
+          "receiver_id": "tenant-leti-01",
+          "document_type": "FIDEX_REMITTANCE_ADVICE_JSON",
+          "correlation_id": "FIN-CYCLE-20261001"
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Finance business payload. / Datos financieros de negocio.",
+      "required": [
+        "document_info",
+        "payer",
+        "payee",
+        "payment_reference",
+        "settlement_date",
+        "settlement_amount",
+        "allocations"
+      ],
+      "properties": {
+        "document_info": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/documentInfo",
+          "description": "Document identity and profile version. / Identidad documental y version del perfil.",
+          "examples": [
+            {
+              "version": "1.0",
+              "document_number": "FIN-2026-001",
+              "created_at": "2026-10-01T10:00:00-04:00"
+            }
+          ]
+        },
+        "payer": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/party",
+          "description": "Payer identity. / Identidad del pagador.",
+          "examples": [
+            {
+              "party_id": "company-example",
+              "details": {
+                "name": "Empresa Ejemplo, C.A.",
+                "rif": "J-12345678-9"
+              }
+            }
+          ]
+        },
+        "payee": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/party",
+          "description": "Payee identity. / Identidad del beneficiario.",
+          "examples": [
+            {
+              "party_id": "tenant-leti-01",
+              "details": {
+                "name": "Laboratorios Leti",
+                "rif": "J-00000000-1"
+              }
+            }
+          ]
+        },
+        "payment_reference": {
+          "type": "object",
+          "description": "Reference to an instructed payment; advice alone is not settlement evidence. / Referencia al pago instruido; el aviso solo no es evidencia de liquidacion.",
+          "required": ["document_number", "payment_id", "sender_id"],
+          "properties": {
+            "document_number": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+              "description": "Payment instruction number. / Numero de instruccion de pago.",
+              "examples": ["PAYRUN-001"]
+            },
+            "payment_id": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+              "description": "Payment item being allocated. / Item de pago aplicado.",
+              "examples": ["PAY-001"]
+            },
+            "sender_id": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+              "description": "Instruction originator. / Originador de la instruccion.",
+              "examples": ["company-example"]
+            }
+          },
+          "unevaluatedProperties": false,
+          "examples": [
+            {
+              "document_number": "PAYRUN-001",
+              "payment_id": "PAY-001",
+              "sender_id": "company-example"
+            }
+          ]
+        },
+        "settlement_date": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/date",
+          "description": "Intended settlement date; actual date comes from bank evidence. / Fecha de liquidacion prevista; la fecha real proviene de evidencia bancaria.",
+          "examples": ["2026-10-01"]
+        },
+        "settlement_amount": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/positiveMoney",
+          "description": "Net cash amount after invoice, note and withholding allocations. / Efectivo neto tras aplicar facturas, notas y retenciones.",
+          "examples": [
+            {
+              "value": "7087.50",
+              "currency": "VES"
+            }
+          ]
+        },
+        "allocations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/allocation"
+          },
+          "description": "Detailed allocations; sum ADD minus SUBTRACT equals settlement_amount. / Aplicaciones detalladas; suma ADD menos SUBTRACT equivale a settlement_amount.",
+          "examples": [
+            [
+              {
+                "document": {
+                  "doc_type": "INVOICE",
+                  "document_number": "INV-2026-00145",
+                  "issuer_id": "tenant-leti-01"
+                },
+                "settlement_amount": {
+                  "value": "7087.50",
+                  "currency": "VES"
+                },
+                "effect": "ADD",
+                "document_amount": {
+                  "value": "157.50",
+                  "currency": "USD"
+                },
+                "exchange_rate": {
+                  "source_currency": "USD",
+                  "target_currency": "VES",
+                  "rate": "45.00",
+                  "as_of": "2026-03-11T10:00:00Z",
+                  "source": "CONTRACT-ILLUSTRATIVE-45"
+                }
+              }
+            ]
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "examples": [
+        {
+          "document_info": {
+            "version": "1.0",
+            "document_number": "REMIT-001",
+            "created_at": "2026-10-01T10:00:00-04:00"
+          },
+          "payer": {
+            "party_id": "company-example",
+            "details": {
+              "name": "Empresa Ejemplo, C.A.",
+              "rif": "J-12345678-9"
+            }
+          },
+          "payee": {
+            "party_id": "tenant-leti-01",
+            "details": {
+              "name": "Laboratorios Leti",
+              "rif": "J-00000000-1"
+            }
+          },
+          "payment_reference": {
+            "document_number": "PAYRUN-001",
+            "payment_id": "PAY-001",
+            "sender_id": "company-example"
+          },
+          "settlement_date": "2026-10-01",
+          "settlement_amount": {
+            "value": "7087.50",
+            "currency": "VES"
+          },
+          "allocations": [
+            {
+              "document": {
+                "doc_type": "INVOICE",
+                "document_number": "INV-2026-00145",
+                "issuer_id": "tenant-leti-01"
+              },
+              "settlement_amount": {
+                "value": "7087.50",
+                "currency": "VES"
+              },
+              "effect": "ADD",
+              "document_amount": {
+                "value": "157.50",
+                "currency": "USD"
+              },
+              "exchange_rate": {
+                "source_currency": "USD",
+                "target_currency": "VES",
+                "rate": "45.00",
+                "as_of": "2026-03-11T10:00:00Z",
+                "source": "CONTRACT-ILLUSTRATIVE-45"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

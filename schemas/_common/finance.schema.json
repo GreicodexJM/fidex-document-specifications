@@ -1,0 +1,686 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/common/finance",
+  "title": "FideX Finance Common Types",
+  "description": "Reusable finance profile 1.0 primitives; schema validation does not authorize bank operations. / Tipos reutilizables del perfil financiero 1.0; la validacion no autoriza operaciones bancarias.",
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque identifier; scope is specified by the finance profile. / Identificador opaco; el perfil financiero define su alcance.",
+      "examples": ["FIN-2026-001"],
+      "maxLength": 140
+    },
+    "currency": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO 4217 alphabetic currency; membership and minor units require business validation. / Moneda alfabetica ISO 4217; vigencia y decimales requieren validacion de negocio.",
+      "examples": ["VES"],
+      "pattern": "^[A-Z]{3}$"
+    },
+    "decimal": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unsigned exact decimal; no exponent, grouping or leading zeros. Currency precision is a business rule. / Decimal exacto sin signo, exponente, separadores ni ceros iniciales. La precision monetaria es una regla de negocio.",
+      "examples": ["100.00"],
+      "pattern": "^(0|[1-9][0-9]{0,17})(\\.[0-9]{1,8})?$"
+    },
+    "positiveDecimal": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Strictly positive exact decimal. / Decimal exacto estrictamente positivo.",
+      "examples": ["100.00"],
+      "pattern": "^(?=.*[1-9])(0|[1-9][0-9]{0,17})(\\.[0-9]{1,8})?$"
+    },
+    "dateTime": {
+      "type": "string",
+      "minLength": 1,
+      "description": "RFC 3339 timestamp with timezone. / Fecha y hora RFC 3339 con zona horaria.",
+      "examples": ["2026-10-01T10:00:00-04:00"],
+      "format": "date-time"
+    },
+    "date": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Calendar date at the servicing bank. / Fecha calendario del banco administrador.",
+      "examples": ["2026-10-01"],
+      "format": "date"
+    },
+    "money": {
+      "type": "object",
+      "description": "Amount in its actual currency; never implicitly converted. / Monto en su moneda real; nunca se convierte implicitamente.",
+      "required": ["value", "currency"],
+      "properties": {
+        "value": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/decimal",
+          "description": "Exact amount. / Monto exacto.",
+          "examples": ["100.00"]
+        },
+        "currency": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/currency",
+          "description": "Currency of the amount. / Moneda del monto.",
+          "examples": ["VES"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "positiveMoney": {
+      "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+      "description": "Positive payment or allocation amount. / Monto positivo de pago o aplicacion.",
+      "properties": {
+        "value": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/positiveDecimal",
+          "description": "Positive exact amount. / Monto exacto positivo.",
+          "examples": ["100.00"]
+        }
+      }
+    },
+    "documentInfo": {
+      "type": "object",
+      "description": "Immutable business document identity; independent of the AS5 transport identifier. / Identidad inmutable del documento de negocio; independiente del identificador AS5.",
+      "required": ["version", "document_number", "created_at"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Finance profile version. / Version del perfil financiero.",
+          "examples": ["1.0"],
+          "const": "1.0"
+        },
+        "document_number": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Unique per authenticated sender and document type. / Unico por emisor autenticado y tipo documental.",
+          "examples": ["FIN-2026-001"]
+        },
+        "created_at": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+          "description": "Document creation instant. / Instante de creacion del documento.",
+          "examples": ["2026-10-01T10:00:00-04:00"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "source": {
+      "type": "object",
+      "description": "Provenance of a normalized bank or ERP record; never contains credentials. / Procedencia del registro bancario o ERP normalizado; nunca contiene credenciales.",
+      "required": ["system_id", "message_id", "format", "received_at"],
+      "properties": {
+        "system_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Registered source system. / Sistema origen registrado.",
+          "examples": ["bank-adapter-example"]
+        },
+        "message_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Original source message or import identifier. / Identificador original del mensaje o importacion.",
+          "examples": ["BANK-20261001-001"]
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Original representation. / Representacion original.",
+          "examples": ["BANK_API"],
+          "enum": ["BANK_API", "ISO_20022", "SWIFT_MT", "EDIFACT", "CSV", "FIDEX_JSON", "MANUAL"]
+        },
+        "format_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact message version, directory or bank API version when applicable. / Version exacta del mensaje, directorio o API bancaria cuando aplique.",
+          "examples": ["camt.053.001.08"]
+        },
+        "received_at": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+          "description": "Instant received from the source. / Instante de recepcion desde el origen.",
+          "examples": ["2026-10-01T10:00:00-04:00"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "format": { "enum": ["ISO_20022", "SWIFT_MT", "EDIFACT"] } },
+            "required": ["format"]
+          },
+          "then": { "required": ["format_version"] }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "party": {
+      "type": "object",
+      "description": "Finance party with an ERP identity and optional existing FideX party details. / Participante financiero con identidad ERP y datos opcionales del participante FideX.",
+      "required": ["party_id"],
+      "properties": {
+        "party_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Stable party identifier in the tenant master. / Identificador estable del participante en el maestro del tenant.",
+          "examples": ["company-example"]
+        },
+        "details": {
+          "$ref": "https://schemas.fidex.io/v1/common/party",
+          "description": "Existing name, RIF and optional GS1 identifiers. / Nombre, RIF e identificadores GS1 opcionales existentes.",
+          "examples": [
+            {
+              "name": "Empresa Ejemplo, C.A.",
+              "rif": "J-12345678-9"
+            }
+          ]
+        },
+        "tax_identifiers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "description": "Tax registration. / Registro fiscal.",
+            "required": ["country", "scheme", "value"],
+            "properties": {
+              "country": {
+                "type": "string",
+                "minLength": 1,
+                "description": "ISO 3166-1 alpha-2 country. / Pais ISO 3166-1 alfa-2.",
+                "examples": ["US"],
+                "pattern": "^[A-Z]{2}$"
+              },
+              "scheme": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Tax identifier scheme. / Esquema del identificador fiscal.",
+                "examples": ["EIN"]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Tax identifier as issued. / Identificador fiscal emitido.",
+                "examples": ["00-0000000"]
+              }
+            },
+            "unevaluatedProperties": false
+          },
+          "description": "Additional jurisdiction-specific taxpayer identifiers. / Identificadores fiscales adicionales por jurisdiccion.",
+          "examples": [
+            [
+              {
+                "country": "US",
+                "scheme": "EIN",
+                "value": "00-0000000"
+              }
+            ]
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "institution": {
+      "type": "object",
+      "description": "Financial institution identified by the connector registry. / Institucion financiera identificada por el registro de conectores.",
+      "required": ["institution_id", "country"],
+      "properties": {
+        "institution_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Registered institution identifier. / Identificador registrado de la institucion.",
+          "examples": ["bank-example-ve"]
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Country of the servicing institution. / Pais de la institucion administradora.",
+          "examples": ["VE"],
+          "pattern": "^[A-Z]{2}$"
+        },
+        "bic": {
+          "type": "string",
+          "minLength": 1,
+          "description": "BIC syntax; directory membership is checked by the adapter. / Sintaxis BIC; el adaptador verifica el directorio.",
+          "examples": ["EXAMUS33"],
+          "pattern": "^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$"
+        },
+        "national_bank_code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "National clearing member code; preserve leading zeros. / Codigo bancario nacional; conservar ceros iniciales.",
+          "examples": ["0102"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "accountIdentification": {
+      "type": "object",
+      "description": "One account identifier; IBAN checksum and national rules are adapter checks. / Un identificador de cuenta; el adaptador verifica checksum IBAN y reglas nacionales.",
+      "required": ["scheme", "value"],
+      "properties": {
+        "scheme": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identification scheme. / Esquema de identificacion.",
+          "examples": ["IBAN"],
+          "enum": ["IBAN", "VE_ACCOUNT", "LOCAL", "TOKEN"]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Account number or scoped token, never a password. / Numero de cuenta o token de referencia, nunca una clave.",
+          "examples": ["01020000000000000001"],
+          "maxLength": 140
+        }
+      },
+      "unevaluatedProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "IBAN"
+              }
+            },
+            "required": ["scheme"]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "pattern": "^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "VE_ACCOUNT"
+              }
+            },
+            "required": ["scheme"]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "pattern": "^[0-9]{20}$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "account": {
+      "type": "object",
+      "description": "One account and currency in the tenant account registry; no account-opening instruction. / Una cuenta y moneda en el registro del tenant; no es una orden de apertura.",
+      "required": ["account_id", "owner", "currency", "institution", "identification"],
+      "properties": {
+        "account_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Stable account identifier, unique within the tenant. / Identificador estable de cuenta, unico dentro del tenant.",
+          "examples": ["acct-ve-operating"]
+        },
+        "owner": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/party",
+          "description": "Legal account owner. / Titular legal de la cuenta.",
+          "examples": [
+            {
+              "party_id": "company-example",
+              "details": {
+                "name": "Empresa Ejemplo, C.A.",
+                "rif": "J-12345678-9"
+              }
+            }
+          ]
+        },
+        "currency": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/currency",
+          "description": "Account currency; separate records for each currency pocket. / Moneda de la cuenta; un registro por cada saldo monetario separado.",
+          "examples": ["VES"]
+        },
+        "institution": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/institution",
+          "description": "Servicing institution. / Institucion administradora.",
+          "examples": [
+            {
+              "institution_id": "bank-example-ve",
+              "country": "VE",
+              "national_bank_code": "0102"
+            }
+          ]
+        },
+        "identification": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/accountIdentification",
+          "description": "Account identification available to the authorized connector. / Identificacion disponible para el conector autorizado.",
+          "examples": [
+            {
+              "scheme": "VE_ACCOUNT",
+              "value": "01020000000000000001"
+            }
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "identification": {
+                "properties": {
+                  "scheme": {
+                    "const": "VE_ACCOUNT"
+                  }
+                },
+                "required": ["scheme"]
+              }
+            },
+            "required": ["identification"]
+          },
+          "then": {
+            "properties": {
+              "institution": {
+                "properties": {
+                  "country": {
+                    "const": "VE"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "documentReference": {
+      "type": "object",
+      "description": "Scoped reference to a supply-chain or finance document; does not copy its fiscal totals. / Referencia con alcance a un documento comercial o financiero; no copia sus totales fiscales.",
+      "required": ["doc_type", "document_number", "issuer_id"],
+      "properties": {
+        "doc_type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Business document kind. / Clase de documento de negocio.",
+          "examples": ["INVOICE"],
+          "enum": [
+            "INVOICE",
+            "CREDIT_NOTE",
+            "DEBIT_NOTE",
+            "RETENTION_IVA",
+            "RETENTION_ISLR",
+            "PAYMENT_INSTRUCTION",
+            "COLLECTION_REQUEST"
+          ]
+        },
+        "document_number": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Referenced business number. / Numero de negocio referenciado.",
+          "examples": ["INV-2026-00145"]
+        },
+        "issuer_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Issuer namespace, not the bank connector. / Identificador del emisor, no del conector bancario.",
+          "examples": ["tenant-leti-01"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "exchangeRate": {
+      "type": "object",
+      "description": "Explicit conversion: target amount = source amount times rate; rate is illustrative in fixtures. / Conversion explicita: monto destino = monto origen por tasa; la tasa de los ejemplos es ilustrativa.",
+      "required": ["source_currency", "target_currency", "rate", "as_of", "source"],
+      "properties": {
+        "source_currency": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/currency",
+          "description": "Currency being converted. / Moneda a convertir.",
+          "examples": ["USD"]
+        },
+        "target_currency": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/currency",
+          "description": "Currency after conversion. / Moneda resultante.",
+          "examples": ["VES"]
+        },
+        "rate": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/positiveDecimal",
+          "description": "Units of target currency per one source unit. / Unidades de moneda destino por una unidad origen.",
+          "examples": ["45.00"]
+        },
+        "as_of": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+          "description": "Rate observation instant. / Instante de observacion de la tasa.",
+          "examples": ["2026-10-01T10:00:00-04:00"]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Named rate source or agreed contract. / Fuente de tasa o contrato acordado.",
+          "examples": ["CONTRACT-EXAMPLE"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "allocation": {
+      "type": "object",
+      "description": "Contribution to a settlement in settlement currency; ADD increases cash due and SUBTRACT reduces it. / Contribucion a una liquidacion en su moneda; ADD aumenta el efectivo debido y SUBTRACT lo reduce.",
+      "required": ["document", "settlement_amount", "effect"],
+      "properties": {
+        "document": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/documentReference",
+          "description": "Invoice, note or withholding voucher being applied. / Factura, nota o comprobante de retencion aplicado.",
+          "examples": [
+            {
+              "doc_type": "INVOICE",
+              "document_number": "INV-2026-00145",
+              "issuer_id": "tenant-leti-01"
+            }
+          ]
+        },
+        "settlement_amount": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/positiveMoney",
+          "description": "Magnitude in settlement currency. / Magnitud en moneda de liquidacion.",
+          "examples": [
+            {
+              "value": "100.00",
+              "currency": "VES"
+            }
+          ]
+        },
+        "effect": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Arithmetic effect on cash due. / Efecto aritmetico sobre el efectivo debido.",
+          "examples": ["ADD"],
+          "enum": ["ADD", "SUBTRACT"]
+        },
+        "document_amount": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/positiveMoney",
+          "description": "Portion applied in the original currency, only for cross-currency allocation. / Porcion aplicada en moneda original, solo para aplicacion entre monedas.",
+          "examples": [
+            {
+              "value": "100.00",
+              "currency": "USD"
+            }
+          ]
+        },
+        "exchange_rate": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/exchangeRate",
+          "description": "Conversion of document_amount into settlement_amount. / Conversion de document_amount a settlement_amount.",
+          "examples": [
+            {
+              "source_currency": "USD",
+              "target_currency": "VES",
+              "rate": "45.00",
+              "as_of": "2026-10-01T10:00:00-04:00",
+              "source": "CONTRACT-EXAMPLE"
+            }
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "dependentRequired": {
+        "document_amount": ["exchange_rate"],
+        "exchange_rate": ["document_amount"]
+      }
+    },
+    "balance": {
+      "type": "object",
+      "description": "Balance magnitude and sign from the account owner's perspective. / Magnitud y signo del saldo desde la perspectiva del titular.",
+      "required": ["type", "amount", "direction", "as_of"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Balance category; booked and available balances are not additive. / Clase de saldo; saldos contables y disponibles no se suman.",
+          "examples": ["OPENING_BOOKED"],
+          "enum": ["OPENING_BOOKED", "CLOSING_BOOKED", "INTERIM_BOOKED", "AVAILABLE"]
+        },
+        "amount": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+          "description": "Unsigned balance magnitude. / Magnitud del saldo sin signo.",
+          "examples": [
+            {
+              "value": "100.00",
+              "currency": "VES"
+            }
+          ]
+        },
+        "direction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "CREDIT is positive; DEBIT is overdrawn. / CREDIT es positivo; DEBIT es sobregiro.",
+          "examples": ["CREDIT"],
+          "enum": ["CREDIT", "DEBIT"]
+        },
+        "as_of": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+          "description": "Balance observation instant. / Instante de observacion del saldo.",
+          "examples": ["2026-10-01T10:00:00-04:00"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "reason": {
+      "type": "object",
+      "description": "Machine reason and explanatory text; preserve original bank codes. / Motivo legible por maquina y explicacion; conservar codigos originales del banco.",
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reason code in the source or connector profile. / Codigo de motivo del origen o perfil del conector.",
+          "examples": ["INSUFFICIENT_FUNDS"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable reason. / Motivo para lectura humana.",
+          "examples": ["Insufficient available balance."]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "destination": {
+      "type": "object",
+      "description": "Exactly one beneficiary destination; saved references resolve only in the authorized tenant. / Exactamente un destino beneficiario; las referencias guardadas se resuelven solo en el tenant autorizado.",
+      "required": [],
+      "properties": {
+        "beneficiary_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Prevalidated beneficiary in the tenant registry. / Beneficiario previamente validado en el registro del tenant.",
+          "examples": ["beneficiary-001"]
+        },
+        "institution": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/institution",
+          "description": "Creditor institution for an explicit account. / Institucion acreedora de una cuenta explicita.",
+          "examples": [
+            {
+              "institution_id": "bank-example-ve",
+              "country": "VE",
+              "national_bank_code": "0102"
+            }
+          ]
+        },
+        "account": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/accountIdentification",
+          "description": "Explicit creditor account. / Cuenta acreedora explicita.",
+          "examples": [
+            {
+              "scheme": "VE_ACCOUNT",
+              "value": "01020000000000000001"
+            }
+          ]
+        },
+        "mobile_payment": {
+          "type": "object",
+          "description": "Venezuelan mobile-payment destination profile; bank participation is negotiated. / Perfil venezolano de destino de pago movil; se negocia la participacion bancaria.",
+          "required": ["bank_code", "phone", "tax_id"],
+          "properties": {
+            "bank_code": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Four-digit bank code. / Codigo bancario de cuatro digitos.",
+              "examples": ["0102"],
+              "pattern": "^[0-9]{4}$"
+            },
+            "phone": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Venezuelan telephone in international form; current mobile prefixes are a bank-profile check. / Telefono venezolano en formato internacional; el perfil bancario verifica prefijos moviles vigentes.",
+              "examples": ["+584120000000"],
+              "pattern": "^\\+58[0-9]{10}$"
+            },
+            "tax_id": {
+              "$ref": "https://schemas.fidex.io/v1/common/patterns#/$defs/rif",
+              "description": "Beneficiary fiscal identification in canonical RIF form; adapter converts bank syntax. / Identificacion fiscal del beneficiario en formato RIF; el adaptador convierte la sintaxis bancaria.",
+              "examples": ["V-12345678-9"]
+            }
+          },
+          "unevaluatedProperties": false,
+          "examples": [
+            {
+              "bank_code": "0102",
+              "phone": "+584120000000",
+              "tax_id": "V-12345678-9"
+            }
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "oneOf": [
+        {
+          "required": ["beneficiary_id"],
+          "not": {
+            "anyOf": [
+              {
+                "required": ["account"]
+              },
+              {
+                "required": ["institution"]
+              },
+              {
+                "required": ["mobile_payment"]
+              }
+            ]
+          }
+        },
+        {
+          "required": ["account", "institution"],
+          "not": {
+            "anyOf": [
+              {
+                "required": ["beneficiary_id"]
+              },
+              {
+                "required": ["mobile_payment"]
+              }
+            ]
+          }
+        },
+        {
+          "required": ["mobile_payment"],
+          "not": {
+            "anyOf": [
+              {
+                "required": ["beneficiary_id"]
+              },
+              {
+                "required": ["account"]
+              },
+              {
+                "required": ["institution"]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

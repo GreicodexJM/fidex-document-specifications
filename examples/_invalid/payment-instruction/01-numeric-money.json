@@ -1,0 +1,40 @@
+{
+  "kontext_routing": {
+    "tenant_id": "company-example",
+    "receiver_id": "bank-adapter-example",
+    "document_type": "FIDEX_PAYMENT_INSTRUCTION_JSON",
+    "correlation_id": "FIN-CYCLE-20261001"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "PAYRUN-001",
+      "created_at": "2026-10-01T10:00:00-04:00"
+    },
+    "idempotency_key": "payment-run-20261001-001",
+    "debtor_account_id": "acct-ve-operating",
+    "requested_execution_date": "2026-10-01",
+    "payments": [
+      {
+        "payment_id": "PAY-001",
+        "end_to_end_id": "E2E-20261001-001",
+        "creditor": {
+          "party_id": "tenant-leti-01",
+          "details": {
+            "name": "Laboratorios Leti",
+            "rif": "J-00000000-1"
+          }
+        },
+        "destination": {
+          "beneficiary_id": "beneficiary-leti"
+        },
+        "amount": {
+          "value": 7087.5,
+          "currency": "VES"
+        },
+        "method": "CREDIT_TRANSFER",
+        "remittance": "INV-2026-00145"
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "kontext_routing": {
+    "tenant_id": "company-example",
+    "receiver_id": "tenant-leti-01",
+    "document_type": "FIDEX_REMITTANCE_ADVICE_JSON",
+    "correlation_id": "FIN-CYCLE-20261001"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "REMIT-001",
+      "created_at": "2026-10-01T10:00:00-04:00"
+    },
+    "payer": {
+      "party_id": "company-example",
+      "details": {
+        "name": "Empresa Ejemplo, C.A.",
+        "rif": "J-12345678-9"
+      }
+    },
+    "payee": {
+      "party_id": "tenant-leti-01",
+      "details": {
+        "name": "Laboratorios Leti",
+        "rif": "J-00000000-1"
+      }
+    },
+    "payment_reference": {
+      "document_number": "PAYRUN-001",
+      "payment_id": "PAY-001",
+      "sender_id": "company-example"
+    },
+    "settlement_date": "2026-10-01",
+    "settlement_amount": {
+      "value": "7087.50",
+      "currency": "VES"
+    },
+    "allocations": [
+      {
+        "document": {
+          "doc_type": "INVOICE",
+          "document_number": "INV-2026-00145",
+          "issuer_id": "tenant-leti-01"
+        },
+        "settlement_amount": {
+          "value": "7087.50",
+          "currency": "VES"
+        },
+        "effect": "ADD",
+        "exchange_rate": {
+          "source_currency": "USD",
+          "target_currency": "VES",
+          "rate": "45.00",
+          "as_of": "2026-03-11T10:00:00Z",
+          "source": "CONTRACT-ILLUSTRATIVE-45"
+        }
+      }
+    ]
+  }
+}

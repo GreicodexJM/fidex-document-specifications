@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/reconciliation/schema",
+  "title": "FideX Reconciliation Result",
+  "description": "Reconciliation Result, finance profile 1.0 draft. Semantic mappings are not standards certification. / Reconciliation Result, borrador del perfil financiero 1.0. Los mapeos semanticos no certifican cumplimiento.",
+  "type": "object",
+  "required": ["kontext_routing", "payload"],
+  "properties": {
+    "kontext_routing": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.fidex.io/v1/common/kontext-routing"
+        },
+        {
+          "properties": {
+            "document_type": {
+              "const": "FIDEX_RECONCILIATION_JSON"
+            }
+          }
+        }
+      ],
+      "description": "Existing AS5 routing envelope. / Sobre AS5 de enrutamiento existente.",
+      "examples": [
+        {
+          "tenant_id": "company-example",
+          "receiver_id": "erp-example",
+          "document_type": "FIDEX_RECONCILIATION_JSON",
+          "correlation_id": "FIN-CYCLE-20261001"
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Finance business payload. / Datos financieros de negocio.",
+      "required": [
+        "document_info",
+        "account_id",
+        "report_document_number",
+        "reconciled_at",
+        "reconciled_by",
+        "results"
+      ],
+      "properties": {
+        "document_info": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/documentInfo",
+          "description": "Document identity and profile version. / Identidad documental y version del perfil.",
+          "examples": [
+            {
+              "version": "1.0",
+              "document_number": "FIN-2026-001",
+              "created_at": "2026-10-01T10:00:00-04:00"
+            }
+          ]
+        },
+        "account_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Bank account under reconciliation. / Cuenta bancaria en conciliacion.",
+          "examples": ["acct-ve-operating"]
+        },
+        "report_document_number": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Report page containing the entries. / Pagina de reporte que contiene los movimientos.",
+          "examples": ["REPORT-001"]
+        },
+        "reconciled_at": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+          "description": "Decision time. / Hora de la decision.",
+          "examples": ["2026-10-01T10:00:00-04:00"]
+        },
+        "reconciled_by": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Auditable user or service identity; not an authorization grant. / Identidad auditable de usuario o servicio; no concede autorizacion.",
+          "examples": ["reconciliation-service"]
+        },
+        "results": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "description": "One entry reconciliation. / Conciliacion de un movimiento.",
+            "required": ["entry_id", "status", "unallocated_amount", "posting_status"],
+            "properties": {
+              "entry_id": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+                "description": "Stable bank entry identity. / Identidad estable del movimiento.",
+                "examples": ["ENTRY-001"]
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Allocation status, independent of ERP posting. / Estado de aplicacion, independiente del registro ERP.",
+                "examples": ["MATCHED"],
+                "enum": ["MATCHED", "PARTIAL", "UNMATCHED", "DISPUTED"]
+              },
+              "unallocated_amount": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                "description": "Residual magnitude of the bank entry after allocations. / Magnitud residual del movimiento tras aplicaciones.",
+                "examples": [
+                  {
+                    "value": "0.00",
+                    "currency": "VES"
+                  }
+                ]
+              },
+              "allocations": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/allocation"
+                },
+                "description": "Actual allocations; omit speculative matches. / Aplicaciones efectivas; omitir coincidencias especulativas.",
+                "examples": [
+                  [
+                    {
+                      "document": {
+                        "doc_type": "INVOICE",
+                        "document_number": "INV-2026-00145",
+                        "issuer_id": "tenant-leti-01"
+                      },
+                      "settlement_amount": {
+                        "value": "7087.50",
+                        "currency": "VES"
+                      },
+                      "effect": "ADD",
+                      "document_amount": {
+                        "value": "157.50",
+                        "currency": "USD"
+                      },
+                      "exchange_rate": {
+                        "source_currency": "USD",
+                        "target_currency": "VES",
+                        "rate": "45.00",
+                        "as_of": "2026-03-11T10:00:00Z",
+                        "source": "CONTRACT-ILLUSTRATIVE-45"
+                      }
+                    }
+                  ]
+                ]
+              },
+              "reason": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/reason",
+                "description": "Reason for an unresolved or disputed match. / Motivo de una conciliacion pendiente o disputada.",
+                "examples": [
+                  {
+                    "code": "NO_MATCH",
+                    "message": "No matching invoice."
+                  }
+                ]
+              },
+              "posting_status": {
+                "type": "string",
+                "minLength": 1,
+                "description": "ERP posting outcome. / Resultado del registro ERP.",
+                "examples": ["NOT_POSTED"],
+                "enum": ["NOT_POSTED", "POSTED", "FAILED"]
+              },
+              "erp_posting_reference": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+                "description": "ERP journal or payment identifier after a successful posting. / Identificador de asiento o pago ERP tras un registro exitoso.",
+                "examples": ["ERP-PAYMENT-001"]
+              }
+            },
+            "unevaluatedProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "MATCHED"
+                    }
+                  },
+                  "required": ["status"]
+                },
+                "then": {
+                  "required": ["allocations"],
+                  "properties": {
+                    "unallocated_amount": {
+                      "properties": {
+                        "value": {
+                          "pattern": "^0(\\.0{1,8})?$"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "PARTIAL"
+                    }
+                  },
+                  "required": ["status"]
+                },
+                "then": {
+                  "required": ["allocations"],
+                  "properties": {
+                    "unallocated_amount": {
+                      "properties": {
+                        "value": {
+                          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/positiveDecimal"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "UNMATCHED"
+                    }
+                  },
+                  "required": ["status"]
+                },
+                "then": {
+                  "required": ["reason"],
+                  "not": {
+                    "required": ["allocations"]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "DISPUTED"
+                    }
+                  },
+                  "required": ["status"]
+                },
+                "then": {
+                  "required": ["reason"]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "posting_status": {
+                      "const": "POSTED"
+                    }
+                  },
+                  "required": ["posting_status"]
+                },
+                "then": {
+                  "required": ["erp_posting_reference"]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "posting_status": {
+                      "const": "FAILED"
+                    }
+                  },
+                  "required": ["posting_status"]
+                },
+                "then": {
+                  "required": ["reason"]
+                }
+              }
+            ]
+          },
+          "description": "Results for individual bank entries; several documents may match one entry. / Resultados por movimiento; varios documentos pueden conciliar un movimiento.",
+          "examples": [
+            [
+              {
+                "entry_id": "ENTRY-001",
+                "status": "MATCHED",
+                "unallocated_amount": {
+                  "value": "0.00",
+                  "currency": "VES"
+                },
+                "allocations": [
+                  {
+                    "document": {
+                      "doc_type": "INVOICE",
+                      "document_number": "INV-2026-00145",
+                      "issuer_id": "tenant-leti-01"
+                    },
+                    "settlement_amount": {
+                      "value": "7087.50",
+                      "currency": "VES"
+                    },
+                    "effect": "ADD",
+                    "document_amount": {
+                      "value": "157.50",
+                      "currency": "USD"
+                    },
+                    "exchange_rate": {
+                      "source_currency": "USD",
+                      "target_currency": "VES",
+                      "rate": "45.00",
+                      "as_of": "2026-03-11T10:00:00Z",
+                      "source": "CONTRACT-ILLUSTRATIVE-45"
+                    }
+                  }
+                ],
+                "posting_status": "POSTED",
+                "erp_posting_reference": "ERP-PAYMENT-001"
+              }
+            ]
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "examples": [
+        {
+          "document_info": {
+            "version": "1.0",
+            "document_number": "RECON-001",
+            "created_at": "2026-10-02T09:00:00-04:00"
+          },
+          "account_id": "acct-ve-operating",
+          "report_document_number": "REPORT-001",
+          "reconciled_at": "2026-10-02T09:00:00-04:00",
+          "reconciled_by": "reconciliation-service",
+          "results": [
+            {
+              "entry_id": "ENTRY-001",
+              "status": "MATCHED",
+              "unallocated_amount": {
+                "value": "0.00",
+                "currency": "VES"
+              },
+              "allocations": [
+                {
+                  "document": {
+                    "doc_type": "INVOICE",
+                    "document_number": "INV-2026-00145",
+                    "issuer_id": "tenant-leti-01"
+                  },
+                  "settlement_amount": {
+                    "value": "7087.50",
+                    "currency": "VES"
+                  },
+                  "effect": "ADD",
+                  "document_amount": {
+                    "value": "157.50",
+                    "currency": "USD"
+                  },
+                  "exchange_rate": {
+                    "source_currency": "USD",
+                    "target_currency": "VES",
+                    "rate": "45.00",
+                    "as_of": "2026-03-11T10:00:00Z",
+                    "source": "CONTRACT-ILLUSTRATIVE-45"
+                  }
+                }
+              ],
+              "posting_status": "POSTED",
+              "erp_posting_reference": "ERP-PAYMENT-001"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}
