@@ -9,11 +9,7 @@
     "kontext_routing": {
       "allOf": [
         { "$ref": "https://schemas.fidex.io/v1/common/kontext-routing" },
-        {
-          "properties": {
-            "document_type": { "const": "GS1_INVOICE_JSON" }
-          }
-        }
+        { "properties": { "document_type": { "const": "GS1_INVOICE_JSON" } } }
       ]
     },
     "payload": {
@@ -146,9 +142,7 @@
             "properties": {
               "line_id": { "type": "integer", "minimum": 1 },
               "related_order_line": { "type": "integer" },
-              "product": {
-                "$ref": "https://schemas.fidex.io/v1/common/product-identity"
-              },
+              "product": { "$ref": "https://schemas.fidex.io/v1/common/product-identity" },
               "qty": {
                 "type": "object",
                 "required": ["uom", "invoiced"],
@@ -182,10 +176,7 @@
                   "properties": {
                     "type": { "type": "string", "enum": ["DISCOUNT", "SURCHARGE"] },
                     "description": { "type": "string" },
-                    "applied_by": {
-                      "type": "string",
-                      "enum": ["LABORATORIO", "DISTRIBUIDOR"]
-                    },
+                    "applied_by": { "type": "string", "enum": ["LABORATORIO", "DISTRIBUIDOR"] },
                     "percentage": { "type": "number", "minimum": 0, "maximum": 100 },
                     "amount": { "type": "number", "minimum": 0 }
                   }
@@ -200,6 +191,10 @@
                 "type": "number",
                 "minimum": 0,
                 "description": "Net line total in base currency (unit_price × invoiced_qty - discounts). / Total neto de línea en moneda base."
+              },
+              "trade": {
+                "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeItem",
+                "description": "Optional foreign-trade extension of the line: tariff code, country of origin, weights and permits. Omit on domestic invoices. / Extensión opcional de comercio exterior de la línea: código arancelario, país de origen, pesos y permisos. Se omite en facturas locales."
               }
             }
           }
@@ -269,25 +264,21 @@
               }
             }
           }
+        },
+        "trade": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeTerms",
+          "description": "Optional foreign-trade extension of a cross-border commercial invoice: Incoterm, freight, insurance, transport document, ports and countries. Omit on domestic invoices. / Extensión opcional de comercio exterior de una factura comercial internacional: Incoterm, flete, seguro, documento de transporte, puertos y países. Se omite en facturas locales."
         }
       },
       "if": {
         "properties": {
           "document_info": {
-            "properties": {
-              "doc_type": { "enum": ["CREDIT_NOTE", "DEBIT_NOTE"] }
-            },
+            "properties": { "doc_type": { "enum": ["CREDIT_NOTE", "DEBIT_NOTE"] } },
             "required": ["doc_type"]
           }
         }
       },
-      "then": {
-        "properties": {
-          "document_info": {
-            "required": ["related_documents"]
-          }
-        }
-      }
+      "then": { "properties": { "document_info": { "required": ["related_documents"] } } }
     }
   },
   "unevaluatedProperties": false

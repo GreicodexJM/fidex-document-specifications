@@ -1,0 +1,134 @@
+{
+  "kontext_routing": {
+    "tenant_id": "tenant-drogueria-x",
+    "receiver_id": "partner-agencia-aduanal-ejemplo",
+    "document_type": "FIDEX_CUSTOMS_DECLARATION_JSON",
+    "correlation_id": "PO-2026-0457"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "doc_type": "CUSTOMS_DECLARATION_DATA",
+      "document_number": "CDD-2026-0032",
+      "created_at": "2026-11-24T09:00:00-04:00",
+      "status": "DRAFT",
+      "flow": "IMPORT"
+    },
+    "references": [
+      {
+        "doc_type": "INVOICE",
+        "document_number": "FE-2026-000812"
+      },
+      {
+        "doc_type": "CONSIGNMENT_ORDER",
+        "document_number": "CONS-2026-0088"
+      }
+    ],
+    "parties": {
+      "exporter": {
+        "name": "Laboratorio Exportador Ejemplo S.A.S.",
+        "country_code": "CO",
+        "tax_id": {
+          "scheme": "NIT",
+          "value": "900123456-7"
+        },
+        "gln": "7700000000017"
+      },
+      "importer": {
+        "name": "Drogueria Distribuidora X",
+        "country_code": "VE",
+        "rif": "J-11111111-2"
+      }
+    },
+    "trade": {
+      "incoterm": {
+        "code": "FOB",
+        "named_place": "Cartagena"
+      },
+      "country_of_export": "CO"
+    },
+    "valuation": {
+      "invoice_total": {
+        "value": "4000.00",
+        "currency": "USD"
+      },
+      "apportionment_basis": "GROSS_WEIGHT"
+    },
+    "lines": [
+      {
+        "line_id": 1,
+        "source": {
+          "document_number": "FE-2026-000812",
+          "line_id": 1
+        },
+        "product": {
+          "gtin": "7701234567019",
+          "vendor_part": "EXP-AMOX-500",
+          "description": "Amoxicilina 500mg x 21 capsulas"
+        },
+        "goods_description": "Medicamento para uso humano, acondicionado para la venta al por menor: Amoxicilina 500mg x 21 capsulas",
+        "trade": {
+          "tariff_code": {
+            "hs_code": "300410"
+          },
+          "country_of_origin": "CO",
+          "gross_weight": {
+            "value": 50,
+            "uom": "KGM"
+          },
+          "net_weight": {
+            "value": 45,
+            "uom": "KGM"
+          }
+        },
+        "qty": {
+          "uom": "Caja",
+          "declared": 1000
+        },
+        "value": {
+          "invoice": {
+            "value": "2500.00",
+            "currency": "USD"
+          }
+        }
+      },
+      {
+        "line_id": 2,
+        "source": {
+          "document_number": "FE-2026-000812",
+          "line_id": 2
+        },
+        "product": {
+          "gtin": "7701234567026",
+          "vendor_part": "EXP-METF-850",
+          "description": "Metformina 850mg x 30 comprimidos"
+        },
+        "goods_description": "Medicamento para uso humano, acondicionado para la venta al por menor: Metformina 850mg x 30 comprimidos",
+        "trade": {
+          "tariff_code": {
+            "hs_code": "300490"
+          },
+          "country_of_origin": "CO",
+          "gross_weight": {
+            "value": 30,
+            "uom": "KGM"
+          },
+          "net_weight": {
+            "value": 27,
+            "uom": "KGM"
+          }
+        },
+        "qty": {
+          "uom": "Caja",
+          "declared": 500
+        },
+        "value": {
+          "invoice": {
+            "value": "1500.00",
+            "currency": "USD"
+          }
+        }
+      }
+    ]
+  }
+}

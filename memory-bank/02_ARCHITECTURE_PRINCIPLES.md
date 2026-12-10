@@ -127,7 +127,7 @@ DELTA_UPDATE (normal operation)
 Every Invoice and ASN must carry back-references to enable "Three-Way Match":
 ```
 GS1_ORDER_JSON          ← correlation_id: "ORD-2026-9921"
-GS1_DESPATCH_ADVICE_JSON ← related_order: "ORD-2026-9921"
+GS1_DESADV_JSON ← related_order: "ORD-2026-9921"
 GS1_INVOICE_JSON         ← related_order: "ORD-2026-9921"
                            related_asn: "ASN-88421"
 ```

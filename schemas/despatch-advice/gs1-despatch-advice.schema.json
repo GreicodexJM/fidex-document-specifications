@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.fidex.io/v1/despatch-advice/schema",
   "title": "GS1 Despatch Advice (ASN)",
-  "description": "Advance Ship Notice — Nota de Entrega. Sent when goods leave the vendor's warehouse. Provides driver/carrier details, SSCC pallet barcode for one-scan receiving, and pharmaceutical lot/expiry tracking. Must be issued before or simultaneously with the Invoice. / Aviso de Embarque. Enviado cuando la mercancía sale del almacén del vendedor.",
+  "description": "Advance Ship Notice — Nota de Entrega. Sent when goods leave the vendor's warehouse. Provides driver/carrier details, one or many logistic units identified by SSCC for scan-based receiving, and pharmaceutical lot/expiry tracking. Must be issued before or simultaneously with the Invoice. An optional foreign-trade extension carries weights, origin, tariff codes, freight, insurance and Incoterms for cross-border shipments; domestic shipments omit it. / Aviso de Embarque. Enviado cuando la mercancía sale del almacén del vendedor. Admite uno o varios bultos identificados por SSCC. Una extensión opcional de comercio exterior lleva pesos, origen, códigos arancelarios, flete, seguro e Incoterms para despachos internacionales; los despachos locales la omiten.",
   "type": "object",
   "required": ["kontext_routing", "payload"],
   "properties": {
@@ -11,7 +11,11 @@
         { "$ref": "https://schemas.fidex.io/v1/common/kontext-routing" },
         {
           "properties": {
-            "document_type": { "const": "GS1_DESPATCH_ADVICE_JSON" }
+            "document_type": {
+              "enum": ["GS1_DESADV_JSON", "GS1_DESPATCH_ADVICE_JSON"],
+              "description": "GS1_DESADV_JSON is the canonical identifier and the one new senders MUST use. GS1_DESPATCH_ADVICE_JSON is a deprecated alias: receivers MUST keep accepting it until it is removed in a future major version. / GS1_DESADV_JSON es el identificador canónico y el que DEBEN usar los emisores nuevos. GS1_DESPATCH_ADVICE_JSON es un alias obsoleto: los receptores DEBEN seguir aceptándolo hasta que se elimine en una versión mayor futura.",
+              "examples": ["GS1_DESADV_JSON"]
+            }
           }
         }
       ]
@@ -121,19 +125,34 @@
             "packaging": {
               "type": "object",
               "required": ["total_packages"],
-              "description": "Shipment packaging summary. The SSCC is the key GS1 identifier enabling one-scan pallet receiving. / Resumen del embalaje del despacho. El SSCC es el identificador GS1 clave para recepción con un solo escaneo.",
+              "description": "Shipment packaging. total_packages counts the outermost logistic units. packages lists every unit with its own SSCC; the single sscc field remains as a shorthand for shipments made of exactly one unit. / Embalaje del despacho. total_packages cuenta los bultos exteriores. packages lista cada bulto con su propio SSCC; el campo sscc único se mantiene como atajo para despachos de un solo bulto.",
               "properties": {
                 "total_packages": {
                   "type": "integer",
                   "minimum": 1,
-                  "description": "Total number of physical packages in this shipment. / Número total de paquetes físicos en este despacho.",
+                  "description": "Number of outermost logistic units in this shipment (units without parent_sscc when packages is present). / Número de bultos exteriores de este despacho (bultos sin parent_sscc cuando packages está presente).",
                   "examples": [1, 3, 5, 12]
                 },
                 "sscc": {
-                  "type": "string",
-                  "pattern": "^[0-9]{18}$",
-                  "description": "GS1 Serial Shipping Container Code (18 digits). When the receiving warehouse scans this barcode, their ERP expands all GTINs, lots, and quantities inside the pallet without opening boxes. / Código SSCC GS1 (18 dígitos). Al escanear este código, el ERP del receptor expande todos los GTINs, lotes y cantidades del palé sin abrir cajas.",
+                  "$ref": "https://schemas.fidex.io/v1/common/patterns#/$defs/sscc",
+                  "description": "SSCC of the shipment when it consists of exactly one logistic unit. Shipments with several units use packages instead. When both are present this value MUST also appear in packages. / SSCC del despacho cuando consta de un solo bulto. Los despachos con varios bultos usan packages. Si ambos están presentes este valor DEBE aparecer también en packages.",
                   "examples": ["175912345678901234"]
+                },
+                "packages": {
+                  "type": "array",
+                  "description": "Logistic units of the shipment, each with its own SSCC or package number. Scanning one SSCC at receiving expands the lines allocated to that unit. / Bultos del despacho, cada uno con su SSCC o número de bulto. Al escanear un SSCC en recepción se expanden las líneas asignadas a ese bulto.",
+                  "items": { "$ref": "https://schemas.fidex.io/v1/common/logistic-unit" },
+                  "minItems": 1
+                },
+                "total_gross_weight": {
+                  "$ref": "https://schemas.fidex.io/v1/common/logistic-unit#/$defs/weight",
+                  "description": "Gross weight of the whole shipment. Optional. / Peso bruto de todo el despacho. Opcional.",
+                  "examples": [{ "value": 215, "uom": "KGM" }]
+                },
+                "total_net_weight": {
+                  "$ref": "https://schemas.fidex.io/v1/common/logistic-unit#/$defs/weight",
+                  "description": "Net weight of the whole shipment. Optional. / Peso neto de todo el despacho. Opcional.",
+                  "examples": [{ "value": 190, "uom": "KGM" }]
                 }
               }
             }
@@ -152,9 +171,7 @@
                 "type": "integer",
                 "description": "References the line_id in the ORDER_CONFIRMED. / Referencia el line_id en la ORDER_CONFIRMED."
               },
-              "product": {
-                "$ref": "https://schemas.fidex.io/v1/common/product-identity"
-              },
+              "product": { "$ref": "https://schemas.fidex.io/v1/common/product-identity" },
               "pharma_tracking": {
                 "type": "object",
                 "required": ["lot_number", "expiry_date"],
@@ -196,9 +213,48 @@
                     "examples": [50, 25, 10, 100]
                   }
                 }
+              },
+              "package_allocations": {
+                "type": "array",
+                "description": "Distribution of the shipped quantity of this line across logistic units. The quantities MUST add up to qty.shipped and every reference MUST match a unit in logistics.packaging.packages. / Distribución de la cantidad despachada de esta línea entre los bultos. Las cantidades DEBEN sumar qty.shipped y cada referencia DEBE coincidir con un bulto de logistics.packaging.packages.",
+                "items": {
+                  "type": "object",
+                  "description": "Quantity of the line inside one logistic unit. / Cantidad de la línea dentro de un bulto.",
+                  "required": ["qty"],
+                  "properties": {
+                    "sscc": {
+                      "$ref": "https://schemas.fidex.io/v1/common/patterns#/$defs/sscc",
+                      "description": "SSCC of the unit. / SSCC del bulto.",
+                      "examples": ["175912340000000011"]
+                    },
+                    "package_number": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Package number of the unit, when it has no SSCC. / Número del bulto, cuando no tiene SSCC.",
+                      "examples": ["PKG-001"]
+                    },
+                    "qty": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Quantity of this line in the unit, in the line's uom. / Cantidad de esta línea en el bulto, en la unidad de la línea.",
+                      "examples": [30, 20]
+                    }
+                  },
+                  "anyOf": [{ "required": ["sscc"] }, { "required": ["package_number"] }],
+                  "unevaluatedProperties": false
+                },
+                "minItems": 1
+              },
+              "trade": {
+                "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeItem",
+                "description": "Optional foreign-trade extension of the line: tariff code, country of origin, weights and permits. Omit on domestic shipments. / Extensión opcional de comercio exterior de la línea: código arancelario, país de origen, pesos y permisos. Se omite en despachos locales."
               }
             }
           }
+        },
+        "trade": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeTerms",
+          "description": "Optional foreign-trade extension: Incoterm, freight, insurance, transport document, ports and countries. Omit on domestic shipments. / Extensión opcional de comercio exterior: Incoterm, flete, seguro, documento de transporte, puertos y países. Se omite en despachos locales."
         }
       }
     }

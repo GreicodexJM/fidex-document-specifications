@@ -15,6 +15,22 @@ These examples are **intentionally invalid**. Each one is designed to trigger a 
 | `despatch-advice/01-bad-sscc.json` | `gs1-despatch-advice.schema.json` | `pattern` violation | SSCC `"1234567890"` (10 digits) does not match `^[0-9]{18}$` → must fail |
 | `jmdn/01-fiscal-no-merkle.json` | `gs1-jmdn.schema.json` | `if/then/else` enforcement | `FISCAL_CLEARED` without `merkle_proof` violates else-branch → must fail |
 
+## Packages, Foreign Trade and Customs Rejection Matrix (Unreleased)
+
+| File | Rule violated |
+|---|---|
+| `despatch-advice/02-package-without-identifier.json` | A package needs an SSCC or a package number |
+| `despatch-advice/03-unknown-incoterm.json` | Incoterm code must be a known rule |
+| `despatch-advice/04-tariff-code-with-separator.json` | `hs_code` is six digits without separators |
+| `customs-declaration/01-no-order-reference.json` | References must include a purchase or consignment order |
+| `customs-declaration/02-ready-without-transport-document.json` | READY_FOR_FILING requires the transport document |
+| `customs-declaration/03-line-without-tariff-code.json` | Every line needs a tariff code |
+| `customs-declaration/04-no-invoice-reference.json` | References must include the commercial invoice |
+| `customs-clearance/01-released-without-payment.json` | RELEASED requires the payment |
+| `customs-clearance/02-numeric-money.json` | Money value must be a decimal string |
+| `customs-clearance/03-no-source-evidence.json` | The provenance of the figures is mandatory |
+| `customs-clearance/04-released-without-release-date.json` | RELEASED requires `released_at` |
+
 ## Finance Profile Rejection Matrix (Unreleased)
 
 The finance fixtures test structural rules. Cross-document arithmetic, authority,

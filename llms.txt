@@ -16,6 +16,7 @@ This is a **pure specification/documentation repository** — there is no applic
 
 ## Finance Extension (Draft)
 
+Foreign trade and customs draft: `docs/16-foreign-trade-customs.md` (packages, trade extension, customs documents).
 Start with `docs/14-finance-profile.md` and `docs/15-finance-interoperability.md`;
 Spanish counterparts are `docs/es/14-perfil-financiero.md` and
 `docs/es/15-interoperabilidad-financiera.md`.
@@ -65,9 +66,11 @@ Key files to read first:
 | `GS1_CUSTOMER_MASTER_JSON` | `schemas/customer-master/gs1-customer-master.schema.json` | — |
 | `GS1_CATALOG_JSON` | `schemas/catalog/gs1-catalog.schema.json` | `DELTA_UPDATE`, `FULL_SYNC`, `MASTER_UPDATE` |
 | `GS1_ORDER_JSON` | `schemas/order/gs1-order.schema.json` | `PURCHASE_ORDER`, `QUOTE`, `ORDER_CONFIRMED` |
-| `GS1_DESPATCH_ADVICE_JSON` | `schemas/despatch-advice/gs1-despatch-advice.schema.json` | `DESPATCH_ADVICE` |
+| `GS1_DESADV_JSON` (deprecated alias `GS1_DESPATCH_ADVICE_JSON`) | `schemas/despatch-advice/gs1-despatch-advice.schema.json` | `DESPATCH_ADVICE` |
 | `GS1_INVOICE_JSON` | `schemas/invoice/gs1-invoice.schema.json` | `INVOICE`, `CREDIT_NOTE`, `DEBIT_NOTE` |
 | `GS1_RETENTION_JSON` | `schemas/retention/gs1-retention.schema.json` | `RETENTION_IVA`, `RETENTION_ISLR` |
+| `FIDEX_CUSTOMS_DECLARATION_JSON` *(draft)* | `schemas/customs-declaration/fidex-customs-declaration.schema.json` | `CUSTOMS_DECLARATION_DATA` |
+| `FIDEX_CUSTOMS_CLEARANCE_JSON` *(draft)* | `schemas/customs-clearance/fidex-customs-clearance.schema.json` | `CUSTOMS_CLEARANCE_NOTICE` |
 | J-MDN *(receipt)* | `schemas/jmdn/gs1-jmdn.schema.json` | `NETWORK_DELIVERED`, `FISCAL_CLEARED` |
 
 ---

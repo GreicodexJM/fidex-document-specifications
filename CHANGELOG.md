@@ -30,6 +30,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Finance remains a draft specification: bank adapters, authorization, arithmetic and
 cross-document business validation, and bank-specific conformance are not implemented here.
 
+#### Foreign trade and customs draft (2026-12-10)
+
+##### Added
+- Despatch advice: `logistics.packaging.packages[]` describes every logistic unit with
+  its own SSCC or package number, type, parent unit, weights, temperature range and
+  seal; `lines[].package_allocations[]` says which units hold each line. Optional
+  `total_gross_weight` / `total_net_weight`.
+- Optional foreign-trade extension on the despatch advice and the invoice:
+  `payload.trade` (Incoterm, freight, insurance, other charges, transport document,
+  ports, countries) and `lines[].trade` (tariff code, country of origin, weights,
+  permits). Domestic documents omit it and validate as before.
+- `schemas/_common/trade.schema.json` and `schemas/_common/logistic-unit.schema.json`;
+  shared `sscc` definition in `patterns.schema.json`.
+- `FIDEX_CUSTOMS_DECLARATION_JSON` (`CUSTOMS_DECLARATION_DATA`): country-neutral data
+  set to prepare a customs declaration from an invoice and a despatch advice.
+- `FIDEX_CUSTOMS_CLEARANCE_JSON` (`CUSTOMS_CLEARANCE_NOTICE`): duties and taxes
+  assessed, release date and landed cost per product and lot, with mandatory
+  provenance of the figures.
+- Customs documents reference commercial documents by printed number and require an
+  invoice reference plus a purchase or consignment order reference; `message_id` is
+  optional and informative.
+- `docs/16-foreign-trade-customs.md` and `docs/es/16-comercio-exterior-aduanas.md`,
+  including a field mapping to an ASYCUDA World declaration XML taken from one public
+  non-Venezuelan sample (unverified for Venezuela).
+- 7 positive examples and 11 rejection fixtures; `make validate-customs`.
+
+##### Changed
+- `GS1_DESADV_JSON` is now the canonical `document_type` of the despatch advice,
+  matching the published FideX AS5 protocol registry. `GS1_DESPATCH_ADVICE_JSON`
+  remains valid as a deprecated alias; no existing document is rejected.
+- `packaging.sscc` is documented as the shorthand for single-unit shipments.
+
+Not done: no national translator exists, the business rules D01-D06, C01-C07 and
+L01-L09 are not implemented, and no customs agent has reviewed the draft.
+
 ---
 
 ## [1.8.0] — 2026-09-03

@@ -27,6 +27,12 @@
       "pattern": "^S-[0-9]+$",
       "description": "SICM health permit number (Sistema Integral de Control de Medicamentos). Issued by MPPS. Required for all pharmaceutical dispatch parties. Acts as a hard-block: expired or invalid permits prevent order processing. / Número de permiso sanitario SICM emitido por el MPPS. Obligatorio para despachos farmacéuticos.",
       "examples": ["S-12345", "S-98765"]
+    },
+    "sscc": {
+      "type": "string",
+      "pattern": "^[0-9]{18}$",
+      "description": "GS1 Serial Shipping Container Code — 18 digits identifying one logistic unit (pallet, carton, cooler). / Código Seriado de Contenedor de Envío GS1 — 18 dígitos que identifican una unidad logística (palé, caja, cava).",
+      "examples": ["175912345678901234"]
     }
   }
 }

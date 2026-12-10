@@ -2,6 +2,31 @@
 
 ## Current Version: v1.8.0; finance profile 1.0 draft (Unreleased)
 
+## Foreign Trade and Customs Draft Added (2026-12-10)
+
+- Despatch advice supports several packages (`packaging.packages[]`, each with SSCC or
+  package number) and per-line `package_allocations[]`. Existing documents stay valid.
+- Optional foreign-trade extension (`payload.trade`, `lines[].trade`) on the despatch
+  advice and the invoice: Incoterm, freight, insurance, transport document, ports,
+  countries, tariff code, origin, weights, permits. Types in `_common/trade` and
+  `_common/logistic-unit`; money reuses the finance decimal-string type.
+- Two draft documents: `FIDEX_CUSTOMS_DECLARATION_JSON` and
+  `FIDEX_CUSTOMS_CLEARANCE_JSON`. They reference commercial documents by printed
+  number (invoice + purchase/consignment order required), never by `message_id`.
+- `GS1_DESADV_JSON` is the canonical despatch advice type (matches the published
+  protocol registry); `GS1_DESPATCH_ADVICE_JSON` is a deprecated alias still accepted.
+- Validation with Node 22: 43 positive examples and 48 rejection fixtures pass
+  `make validate-all`; `make lint` passes; 262 embedded schema examples validated;
+  example arithmetic checked.
+- Unverified: the ASYCUDA mapping in `docs/16` comes from one public non-Venezuelan
+  sample; no Venezuelan SIDUNEA file, assessment notice or tariff table was available.
+- Downstream not updated: `kontext-domain` generated L2 routing schema still lists only
+  the deprecated name; the protocol registry has no `FIDEX_*_JSON` types and lists
+  `GS1_RECADV_JSON`, which has no schema here.
+
+Next: obtain a real SIDUNEA declaration XML and an assessment notice from a customs
+agent, confirm section 16.6, then start the translator in its own repository.
+
 ## Finance Draft Added (2026-10-01)
 
 - Added eight `FIDEX_*_JSON` finance document families and shared finance primitives.

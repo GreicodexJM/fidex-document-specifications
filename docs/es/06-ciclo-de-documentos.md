@@ -24,7 +24,7 @@ Comprador (Droguería / Farmacia)      Proveedor (Laboratorio)
             │   doc_type: ORDER_CONFIRMED        │
             │                                    │
             │◄── DESPATCH_ADVICE ───────────────│
-            │   GS1_DESPATCH_ADVICE_JSON         │  Mercancía en camino
+            │   GS1_DESADV_JSON         │  Mercancía en camino
             │   doc_type: DESPATCH_ADVICE        │
             │                                    │
             │◄── INVOICE ───────────────────────│
@@ -55,7 +55,9 @@ Comprador (Droguería / Farmacia)      Proveedor (Laboratorio)
 | `FULFILLED` | Totalmente despachado | *(transición interna)* |
 | `CANCELLED` | Orden cancelada | *(cualquier estado anterior)* |
 
-### Nota de Entrega (`GS1_DESPATCH_ADVICE_JSON`)
+### Nota de Entrega (`GS1_DESADV_JSON`)
+
+El nombre anterior `GS1_DESPATCH_ADVICE_JSON` es un alias obsoleto que los receptores siguen aceptando. Bultos múltiples y extensión de comercio exterior: ver [16 — Comercio exterior y aduanas](16-comercio-exterior-aduanas.md).
 
 | Estado | Significado |
 |---|---|
@@ -90,7 +92,7 @@ Cada documento FideX puede referenciar documentos anteriores en el campo `relate
     "relation_type": "FULFILLS"
   },
   {
-    "document_type": "GS1_DESPATCH_ADVICE_JSON",
+    "document_type": "GS1_DESADV_JSON",
     "doc_type": "DESPATCH_ADVICE",
     "document_number": "ASN-2026-0041",
     "relation_type": "REFERENCES"

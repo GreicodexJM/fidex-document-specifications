@@ -57,7 +57,7 @@ Machine-readable document type. The hub uses this to apply routing rules, JSONat
 | `GS1_CUSTOMER_MASTER_JSON` | ERP `res.partner` upsert adapter |
 | `GS1_CATALOG_JSON` | Catalog sync engine + Merkle validation |
 | `GS1_ORDER_JSON` | Order lifecycle state machine |
-| `GS1_DESPATCH_ADVICE_JSON` | Logistics event + warehouse receiving |
+| `GS1_DESADV_JSON` | Logistics event + warehouse receiving |
 | `GS1_INVOICE_JSON` | Fiscal compliance + SENIAT observer |
 | `GS1_RETENTION_JSON` *(v1.1)* | Withholding agent processing |
 
