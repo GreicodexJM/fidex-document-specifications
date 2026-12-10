@@ -1,0 +1,485 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/common/trade",
+  "title": "FideX Foreign Trade Common Types",
+  "description": "Reusable types for cross-border operations: delivery terms, tariff classification, transport documents, permits and the optional trade extensions of the despatch advice and the invoice. Draft. Aligned with common customs-declaration concepts; it is not a WCO Data Model binding and claims no conformance. / Tipos reutilizables para operaciones internacionales: condiciones de entrega, clasificación arancelaria, documentos de transporte, permisos y las extensiones opcionales de comercio exterior del aviso de despacho y la factura. Borrador. Alineado con conceptos comunes de la declaración de aduanas; no es una representación del Modelo de Datos de la OMA ni declara conformidad.",
+  "$defs": {
+    "countryCode": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "ISO 3166-1 alpha-2 country code. / Código de país ISO 3166-1 alfa-2.",
+      "examples": ["VE", "CO", "DE"]
+    },
+    "locode": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}[A-Z2-9]{3}$",
+      "description": "UN/LOCODE of a port, airport or inland location: country code plus three characters. / UN/LOCODE de un puerto, aeropuerto o lugar interior: código de país más tres caracteres.",
+      "examples": ["COCTG", "VEPBL"]
+    },
+    "incoterm": {
+      "type": "object",
+      "description": "Delivery term agreed between seller and buyer (ICC Incoterms). It determines which costs are already inside the invoice value. / Condición de entrega acordada entre vendedor y comprador (Incoterms de la CCI). Determina qué costos ya están dentro del valor de la factura.",
+      "required": ["code"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "EXW",
+            "FCA",
+            "CPT",
+            "CIP",
+            "DAP",
+            "DPU",
+            "DDP",
+            "FAS",
+            "FOB",
+            "CFR",
+            "CIF",
+            "DAT"
+          ],
+          "description": "Three-letter Incoterms rule. DAT exists only in the 2010 edition; DPU replaced it in 2020. / Regla Incoterms de tres letras. DAT solo existe en la edición 2010; DPU la reemplazó en 2020.",
+          "examples": ["FOB", "CIF", "EXW"]
+        },
+        "named_place": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Place or port the rule refers to. / Lugar o puerto al que se refiere la regla.",
+          "examples": ["Cartagena", "Puerto Cabello"]
+        },
+        "edition": {
+          "type": "string",
+          "enum": ["2010", "2020"],
+          "description": "Incoterms edition. / Edición de los Incoterms.",
+          "examples": ["2020"]
+        }
+      },
+      "examples": [
+        {
+          "code": "FOB",
+          "named_place": "Cartagena",
+          "edition": "2020"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "tariffCode": {
+      "type": "object",
+      "description": "Tariff classification of the goods. hs_code is the international six-digit Harmonized System subheading; national_code is the full code of the importing country's tariff, which extends it. / Clasificación arancelaria de la mercancía. hs_code es la subpartida internacional de seis dígitos del Sistema Armonizado; national_code es el código completo del arancel del país importador, que la extiende.",
+      "required": ["hs_code"],
+      "properties": {
+        "hs_code": {
+          "type": "string",
+          "pattern": "^[0-9]{6}$",
+          "description": "Harmonized System subheading, six digits without separators. / Subpartida del Sistema Armonizado, seis dígitos sin separadores.",
+          "examples": ["300410", "300490"]
+        },
+        "national_code": {
+          "type": "string",
+          "pattern": "^[0-9]{8,12}$",
+          "description": "Full national tariff code, digits only, starting with hs_code. Its length and meaning are defined by the importing country's tariff; the values shown are format illustrations, not classifications. / Código arancelario nacional completo, solo dígitos, que comienza con hs_code. Su longitud y significado los define el arancel del país importador; los valores mostrados ilustran el formato, no son clasificaciones.",
+          "examples": ["30049000", "3004900000"]
+        },
+        "nomenclature": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name and edition of the national tariff the national_code belongs to. / Nombre y edición del arancel nacional al que pertenece national_code.",
+          "examples": ["Arancel de Aduanas VE 2024"]
+        }
+      },
+      "examples": [
+        {
+          "hs_code": "300490"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "transportDocument": {
+      "type": "object",
+      "description": "Contract of carriage covering the shipment. / Contrato de transporte que ampara el embarque.",
+      "required": ["type", "number"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "BILL_OF_LADING",
+            "AIR_WAYBILL",
+            "ROAD_CONSIGNMENT_NOTE",
+            "MULTIMODAL_TRANSPORT_DOCUMENT",
+            "OTHER"
+          ],
+          "description": "Kind of transport document. / Clase de documento de transporte.",
+          "examples": ["BILL_OF_LADING", "AIR_WAYBILL"]
+        },
+        "number": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Number printed on the transport document. / Número impreso en el documento de transporte.",
+          "examples": ["BL-EXAMPLE-0001"]
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date",
+          "description": "Issue date. / Fecha de emisión.",
+          "examples": ["2026-11-20"]
+        },
+        "carrier_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Carrier that issued it. / Transportista que lo emitió.",
+          "examples": ["Naviera Ejemplo"]
+        },
+        "vessel_or_flight": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Vessel name and voyage, or flight number. / Nombre del buque y viaje, o número de vuelo.",
+          "examples": ["MV EJEMPLO / 0042N"]
+        }
+      },
+      "examples": [
+        {
+          "type": "BILL_OF_LADING",
+          "number": "BL-EXAMPLE-0001",
+          "issued_at": "2026-11-20"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "regulatoryPermit": {
+      "type": "object",
+      "description": "Licence, registration or certificate a regulator requires for the goods. / Licencia, registro o certificado que un regulador exige para la mercancía.",
+      "required": ["type", "number"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "SANITARY_REGISTRATION",
+            "IMPORT_PERMIT",
+            "HEALTH_CERTIFICATE",
+            "FREE_SALE_CERTIFICATE",
+            "CERTIFICATE_OF_ORIGIN",
+            "OTHER"
+          ],
+          "description": "Kind of permit. / Clase de permiso.",
+          "examples": ["SANITARY_REGISTRATION", "IMPORT_PERMIT"]
+        },
+        "number": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Permit number. / Número del permiso.",
+          "examples": ["REG-EXAMPLE-001"]
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Issuing authority. / Autoridad emisora.",
+          "examples": ["MPPS"]
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date",
+          "description": "Issue date. / Fecha de emisión.",
+          "examples": ["2025-02-01"]
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date",
+          "description": "Expiry date. / Fecha de vencimiento.",
+          "examples": ["2030-02-01"]
+        }
+      },
+      "examples": [
+        {
+          "type": "SANITARY_REGISTRATION",
+          "number": "REG-EXAMPLE-001",
+          "authority": "MPPS"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "charge": {
+      "type": "object",
+      "description": "Additional cost of the shipment other than freight and insurance. / Costo adicional del embarque distinto de flete y seguro.",
+      "required": ["description", "amount"],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the charge is. / En qué consiste el cargo.",
+          "examples": ["Origin handling"]
+        },
+        "amount": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+          "description": "Amount of the charge. / Monto del cargo.",
+          "examples": [
+            {
+              "value": "400.00",
+              "currency": "USD"
+            }
+          ]
+        }
+      },
+      "examples": [
+        {
+          "description": "Origin handling",
+          "amount": {
+            "value": "25.00",
+            "currency": "USD"
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "tradeParty": {
+      "type": "object",
+      "description": "Party to a cross-border operation. Unlike the domestic party it carries a country and accepts a foreign tax identifier. / Participante de una operación internacional. A diferencia del participante local lleva país y admite un identificador fiscal extranjero.",
+      "required": ["name", "country_code"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Legal name. / Razón social.",
+          "examples": ["Laboratorio Exportador Ejemplo S.A.S."]
+        },
+        "country_code": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/countryCode",
+          "description": "Country of establishment. / País de establecimiento.",
+          "examples": ["CO"]
+        },
+        "rif": {
+          "$ref": "https://schemas.fidex.io/v1/common/patterns#/$defs/rif",
+          "description": "Venezuelan RIF, when the party is established in Venezuela. / RIF venezolano, cuando el participante está establecido en Venezuela.",
+          "examples": ["J-11111111-2"]
+        },
+        "tax_id": {
+          "type": "object",
+          "description": "Tax identifier issued outside Venezuela. / Identificador fiscal emitido fuera de Venezuela.",
+          "required": ["scheme", "value"],
+          "properties": {
+            "scheme": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the identifier in its country. / Nombre del identificador en su país.",
+              "examples": ["NIT", "VAT", "EIN"]
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Identifier value. / Valor del identificador.",
+              "examples": ["900123456-7"]
+            }
+          },
+          "examples": [
+            {
+              "scheme": "NIT",
+              "value": "900123456-7"
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "gln": {
+          "$ref": "https://schemas.fidex.io/v1/common/patterns#/$defs/gln",
+          "description": "GS1 Global Location Number. / Número Global de Localización GS1.",
+          "examples": ["7700000000017"]
+        },
+        "address": {
+          "$ref": "https://schemas.fidex.io/v1/common/address",
+          "description": "Postal address. / Dirección postal."
+        },
+        "license_number": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Professional licence of the party, such as a customs agent's registration. / Licencia profesional del participante, como el registro de un agente aduanal.",
+          "examples": ["AA-EXAMPLE-0099"]
+        }
+      },
+      "examples": [
+        {
+          "name": "Laboratorio Exportador Ejemplo S.A.S.",
+          "country_code": "CO"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "documentReference": {
+      "type": "object",
+      "description": "Reference to a commercial document by the number printed on it. The business number is the key because a document that entered through a PDF or message parser never had an AS5 message_id. / Referencia a un documento comercial por el número impreso en él. La clave es el número de negocio porque un documento que entró por un parser de PDF o de mensajes nunca tuvo message_id de AS5.",
+      "required": ["doc_type", "document_number"],
+      "properties": {
+        "doc_type": {
+          "type": "string",
+          "enum": [
+            "INVOICE",
+            "PURCHASE_ORDER",
+            "CONSIGNMENT_ORDER",
+            "DESPATCH_ADVICE",
+            "CUSTOMS_DECLARATION_DATA",
+            "CUSTOMS_CLEARANCE_NOTICE"
+          ],
+          "description": "Kind of referenced document. / Clase de documento referenciado.",
+          "examples": ["INVOICE", "PURCHASE_ORDER", "CONSIGNMENT_ORDER"]
+        },
+        "document_number": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Number printed on the referenced document. / Número impreso en el documento referenciado.",
+          "examples": ["FE-2026-000812", "PO-2026-0457"]
+        },
+        "issuer_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Party that issued the referenced document. Document numbers are only unique per issuer. / Participante que emitió el documento referenciado. Los números solo son únicos por emisor.",
+          "examples": ["Laboratorio Exportador Ejemplo S.A.S."]
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date",
+          "description": "Issue date of the referenced document. / Fecha de emisión del documento referenciado.",
+          "examples": ["2026-11-18"]
+        },
+        "message_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "AS5 message_id of the referenced document, only when it travelled over FideX. Informative; never the matching key. / message_id AS5 del documento referenciado, solo cuando viajó por FideX. Informativo; nunca es la clave de cruce.",
+          "examples": ["urn:uuid:6f1c2a9e-5a1b-4c3d-9e2f-0a1b2c3d4e5f"]
+        }
+      },
+      "examples": [
+        {
+          "doc_type": "INVOICE",
+          "document_number": "FE-2026-000812"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "tradeTerms": {
+      "type": "object",
+      "description": "Optional foreign-trade extension at document level. Absent on domestic transactions. / Extensión opcional de comercio exterior a nivel de documento. Ausente en transacciones locales.",
+      "properties": {
+        "incoterm": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/incoterm",
+          "description": "Delivery term. / Condición de entrega."
+        },
+        "freight": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+          "description": "International freight, in the currency it was charged in. / Flete internacional, en la moneda en que se cobró.",
+          "examples": [
+            {
+              "value": "400.00",
+              "currency": "USD"
+            }
+          ]
+        },
+        "insurance": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+          "description": "Cargo insurance premium, in the currency it was charged in. / Prima del seguro de carga, en la moneda en que se cobró.",
+          "examples": [
+            {
+              "value": "40.00",
+              "currency": "USD"
+            }
+          ]
+        },
+        "other_charges": {
+          "type": "array",
+          "description": "Other costs of the shipment. / Otros costos del embarque.",
+          "items": {
+            "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/charge"
+          }
+        },
+        "transport_mode": {
+          "type": "string",
+          "enum": ["SEA", "AIR", "ROAD", "RAIL", "MULTIMODAL", "COURIER"],
+          "description": "Main mode of international transport. / Modo principal de transporte internacional.",
+          "examples": ["SEA", "AIR"]
+        },
+        "transport_document": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/transportDocument",
+          "description": "Bill of lading, air waybill or equivalent. / Conocimiento de embarque, guía aérea o equivalente."
+        },
+        "port_of_loading": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/locode",
+          "description": "Place where the goods were loaded. / Lugar donde se cargó la mercancía.",
+          "examples": ["COCTG"]
+        },
+        "port_of_discharge": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/locode",
+          "description": "Place where the goods are unloaded. / Lugar donde se descarga la mercancía.",
+          "examples": ["VEPBL"]
+        },
+        "country_of_export": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/countryCode",
+          "description": "Country the goods are shipped from. / País desde el que se despacha la mercancía.",
+          "examples": ["CO"]
+        },
+        "country_of_destination": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/countryCode",
+          "description": "Country of final destination. / País de destino final.",
+          "examples": ["VE"]
+        }
+      },
+      "examples": [
+        {
+          "incoterm": {
+            "code": "FOB",
+            "named_place": "Cartagena"
+          },
+          "country_of_export": "CO"
+        }
+      ],
+      "minProperties": 1,
+      "unevaluatedProperties": false
+    },
+    "tradeItem": {
+      "type": "object",
+      "description": "Optional foreign-trade extension at line level. Absent on domestic transactions. / Extensión opcional de comercio exterior a nivel de línea. Ausente en transacciones locales.",
+      "properties": {
+        "tariff_code": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tariffCode",
+          "description": "Tariff classification of the line. / Clasificación arancelaria de la línea."
+        },
+        "country_of_origin": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/countryCode",
+          "description": "Country where the goods were manufactured. May differ from the country of export. / País donde se fabricó la mercancía. Puede diferir del país de exportación.",
+          "examples": ["CO", "IN"]
+        },
+        "gross_weight": {
+          "$ref": "https://schemas.fidex.io/v1/common/logistic-unit#/$defs/weight",
+          "description": "Gross weight of the line. / Peso bruto de la línea.",
+          "examples": [
+            {
+              "value": 50,
+              "uom": "KGM"
+            }
+          ]
+        },
+        "net_weight": {
+          "$ref": "https://schemas.fidex.io/v1/common/logistic-unit#/$defs/weight",
+          "description": "Net weight of the line. / Peso neto de la línea.",
+          "examples": [
+            {
+              "value": 45,
+              "uom": "KGM"
+            }
+          ]
+        },
+        "permits": {
+          "type": "array",
+          "description": "Regulatory permits that cover this line. / Permisos regulatorios que amparan esta línea.",
+          "items": {
+            "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/regulatoryPermit"
+          }
+        }
+      },
+      "examples": [
+        {
+          "tariff_code": {
+            "hs_code": "300490"
+          },
+          "country_of_origin": "CO"
+        }
+      ],
+      "minProperties": 1,
+      "unevaluatedProperties": false
+    }
+  }
+}

@@ -66,12 +66,16 @@ or run `make validate-finance`. `make validate-all` includes both supply-chain a
 | Purchase Order | `GS1_ORDER_JSON` | `PURCHASE_ORDER` | Orden de Compra | Buyer-initiated order request |
 | Quote / Proposal | `GS1_ORDER_JSON` | `QUOTE` | Presupuesto | Vendor's priced response to a purchase order |
 | Confirmed Order | `GS1_ORDER_JSON` | `ORDER_CONFIRMED` | Orden Confirmada | Buyer confirms the vendor's presupuesto |
-| Despatch Advice | `GS1_DESPATCH_ADVICE_JSON` | `DESPATCH_ADVICE` | Nota de Entrega / ASN | Advance Ship Notice with SSCC lot tracking |
+| Despatch Advice | `GS1_DESADV_JSON` (deprecated alias `GS1_DESPATCH_ADVICE_JSON`) | `DESPATCH_ADVICE` | Nota de Entrega / ASN | Advance Ship Notice with one or many SSCC packages, lot tracking and an optional foreign-trade extension |
 | Invoice | `GS1_INVOICE_JSON` | `INVOICE` | Factura | Fiscal document with SENIAT multi-currency compliance |
 | **Credit Note** | `GS1_INVOICE_JSON` | **`CREDIT_NOTE`** | **Nota de Crédito** | **Reduces a prior invoice (returns, price adjustments)** |
 | **Debit Note** | `GS1_INVOICE_JSON` | **`DEBIT_NOTE`** | **Nota de Débito** | **Increases a prior invoice (missed charges, corrections)** |
 | **IVA Retention** | `GS1_RETENTION_JSON` | **`RETENTION_IVA`** | **Comp. Retención IVA** | **75% VAT withholding by Contribuyentes Especiales (Prov. 049/056)** |
 | **ISLR Retention** | `GS1_RETENTION_JSON` | **`RETENTION_ISLR`** | **Comp. Retención ISLR** | **Income tax withholding per Decreto 1808 Tabla 26** |
+| **Customs Declaration Data** | `FIDEX_CUSTOMS_DECLARATION_JSON` | **`CUSTOMS_DECLARATION_DATA`** | **Datos para la DUA** | **Draft: neutral data set to prepare a customs declaration** |
+| **Customs Clearance Notice** | `FIDEX_CUSTOMS_CLEARANCE_JSON` | **`CUSTOMS_CLEARANCE_NOTICE`** | **Aviso de Desaduanamiento** | **Draft: duties paid, release date and landed cost per product and lot** |
+
+Foreign trade and customs (draft, unreleased): see [docs/16-foreign-trade-customs.md](docs/16-foreign-trade-customs.md).
 
 ---
 

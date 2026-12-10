@@ -2,7 +2,7 @@
   "kontext_routing": {
     "tenant_id": "tenant-leti-01",
     "receiver_id": "partner-drogueria-x",
-    "document_type": "GS1_DESPATCH_ADVICE_JSON",
+    "document_type": "GS1_DESADV_JSON",
     "correlation_id": "ORD-2026-9921"
   },
   "payload": {

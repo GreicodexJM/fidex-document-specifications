@@ -1,0 +1,620 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/customs-clearance/schema",
+  "title": "FideX Customs Clearance Notice",
+  "description": "Result of a customs declaration reported back to the importer: registration, duties and taxes actually assessed, release date and the landed cost per product and lot. Draft. It reports what the customs system issued; it is not the official assessment or receipt and does not replace them. / Resultado de una declaración de aduanas informado al importador: registro, tributos efectivamente liquidados, fecha de levante y costo nacionalizado por producto y lote. Borrador. Informa lo que emitió el sistema aduanero; no es la liquidación ni el recibo oficial y no los sustituye.",
+  "type": "object",
+  "$defs": {
+    "taxLine": {
+      "type": "object",
+      "description": "One duty, tax or fee assessed by customs. / Un derecho, impuesto o tasa liquidado por la aduana.",
+      "required": ["tax_type", "amount"],
+      "properties": {
+        "tax_type": {
+          "type": "string",
+          "enum": ["IMPORT_DUTY", "VAT", "CUSTOMS_FEE", "EXCISE", "OTHER"],
+          "description": "Neutral category of the charge. / Categoría neutra del cargo.",
+          "examples": ["IMPORT_DUTY", "CUSTOMS_FEE"]
+        },
+        "tax_code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Code of the charge exactly as printed by the customs system. / Código del cargo exactamente como lo imprime el sistema aduanero.",
+          "examples": ["DUTY-EXAMPLE"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the charge. / Nombre del cargo.",
+          "examples": ["Import duty"]
+        },
+        "base": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+          "description": "Taxable base. / Base imponible.",
+          "examples": [
+            {
+              "value": "138750.00",
+              "currency": "VES"
+            }
+          ]
+        },
+        "rate_percent": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/decimal",
+          "description": "Rate applied, in percent. / Tasa aplicada, en porcentaje.",
+          "examples": ["10.00"]
+        },
+        "amount": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+          "description": "Amount assessed. / Monto liquidado.",
+          "examples": [
+            {
+              "value": "13875.00",
+              "currency": "VES"
+            }
+          ]
+        }
+      },
+      "examples": [
+        {
+          "tax_type": "IMPORT_DUTY",
+          "amount": {
+            "value": "13875.00",
+            "currency": "VES"
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "required": ["kontext_routing", "payload"],
+  "properties": {
+    "kontext_routing": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.fidex.io/v1/common/kontext-routing"
+        },
+        {
+          "properties": {
+            "document_type": {
+              "const": "FIDEX_CUSTOMS_CLEARANCE_JSON"
+            }
+          }
+        }
+      ],
+      "description": "Existing AS5 routing envelope. / Sobre AS5 de enrutamiento existente.",
+      "examples": [
+        {
+          "tenant_id": "tenant-agencia-aduanal-ejemplo",
+          "receiver_id": "partner-drogueria-x",
+          "document_type": "FIDEX_CUSTOMS_CLEARANCE_JSON",
+          "correlation_id": "PO-2026-0457"
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Customs clearance result. / Resultado del desaduanamiento.",
+      "required": [
+        "document_info",
+        "declaration",
+        "references",
+        "parties",
+        "assessment",
+        "lines",
+        "source_evidence"
+      ],
+      "properties": {
+        "document_info": {
+          "type": "object",
+          "description": "Identity and state of this notice. / Identidad y estado de este aviso.",
+          "required": ["version", "doc_type", "document_number", "created_at", "status"],
+          "properties": {
+            "version": {
+              "type": "string",
+              "const": "1.0",
+              "description": "Customs profile version. / Versión del perfil aduanal.",
+              "examples": ["1.0"]
+            },
+            "doc_type": {
+              "type": "string",
+              "const": "CUSTOMS_CLEARANCE_NOTICE",
+              "description": "Business document kind. / Clase de documento de negocio.",
+              "examples": ["CUSTOMS_CLEARANCE_NOTICE"]
+            },
+            "document_number": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Number assigned by the sender; unique per sender. / Número asignado por el emisor; único por emisor.",
+              "examples": ["CCN-2026-0031"]
+            },
+            "created_at": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+              "description": "Creation instant. / Instante de creación.",
+              "examples": ["2026-12-02T15:00:00-04:00"]
+            },
+            "status": {
+              "type": "string",
+              "enum": ["ASSESSED", "PAID", "RELEASED", "CANCELLED"],
+              "description": "ASSESSED: customs assessed the duties. PAID: the assessment was paid. RELEASED: the goods were released. CANCELLED: the declaration was annulled. / ASSESSED: la aduana liquidó los tributos. PAID: la liquidación fue pagada. RELEASED: la mercancía obtuvo el levante. CANCELLED: la declaración fue anulada.",
+              "examples": ["RELEASED"]
+            },
+            "assessed_at": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+              "description": "Assessment instant. / Instante de la liquidación.",
+              "examples": ["2026-11-30T11:20:00-04:00"]
+            },
+            "released_at": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+              "description": "Release instant. / Instante del levante.",
+              "examples": ["2026-12-02T14:10:00-04:00"]
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "declaration": {
+          "type": "object",
+          "description": "The declaration as registered by the customs system. / La declaración tal como la registró el sistema aduanero.",
+          "required": ["registration_number", "registration_date", "flow"],
+          "properties": {
+            "registration_number": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Registration number assigned by customs. / Número de registro asignado por la aduana.",
+              "examples": ["C-EXAMPLE-2026-004412"]
+            },
+            "registration_date": {
+              "type": "string",
+              "format": "date",
+              "description": "Registration date. / Fecha de registro.",
+              "examples": ["2026-11-28"]
+            },
+            "customs_office": {
+              "type": "object",
+              "description": "Customs office where the declaration is lodged. Codes are national. / Aduana donde se presenta la declaración. Los códigos son nacionales.",
+              "required": ["name"],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Office code used by the customs system. / Código de la aduana en el sistema aduanero.",
+                  "examples": ["OFFICE-EXAMPLE"]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Office name. / Nombre de la aduana.",
+                  "examples": ["Aduana Principal de Puerto Cabello"]
+                }
+              },
+              "unevaluatedProperties": false
+            },
+            "flow": {
+              "type": "string",
+              "enum": ["IMPORT", "EXPORT"],
+              "description": "Direction of the operation. / Sentido de la operación.",
+              "examples": ["IMPORT"]
+            },
+            "procedure_code": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Customs procedure or regime code as defined by the national customs system. Opaque to FideX. / Código de régimen o procedimiento aduanero según el sistema aduanero nacional. Opaco para FideX.",
+              "examples": ["IM4"]
+            },
+            "selectivity_channel": {
+              "type": "string",
+              "enum": ["GREEN", "YELLOW", "RED", "OTHER"],
+              "description": "Control channel assigned by the customs risk system. / Canal de control asignado por el sistema de riesgo de la aduana.",
+              "examples": ["GREEN"]
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "references": {
+          "type": "array",
+          "description": "Commercial documents this document is built from, by business number. MUST contain the commercial invoice and the purchase or consignment order it answers. / Documentos comerciales de los que parte este documento, por número de negocio. DEBE contener la factura comercial y la orden de compra o de consignación a la que responde.",
+          "items": {
+            "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/documentReference"
+          },
+          "minItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "doc_type": {
+                    "const": "INVOICE"
+                  }
+                },
+                "required": ["doc_type"]
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "doc_type": {
+                    "enum": ["PURCHASE_ORDER", "CONSIGNMENT_ORDER"]
+                  }
+                },
+                "required": ["doc_type"]
+              }
+            }
+          ]
+        },
+        "parties": {
+          "type": "object",
+          "description": "Parties to the operation. / Participantes de la operación.",
+          "required": ["importer", "declarant"],
+          "properties": {
+            "importer": {
+              "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeParty",
+              "description": "Importer of record. / Importador."
+            },
+            "declarant": {
+              "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeParty",
+              "description": "Customs agent that filed the declaration. / Agente aduanal que presentó la declaración."
+            },
+            "exporter": {
+              "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeParty",
+              "description": "Seller or consignor abroad. / Vendedor o remitente en el exterior."
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "exchange_rate": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/exchangeRate",
+          "description": "Rate customs applied to convert the customs value. / Tasa que aplicó la aduana para convertir el valor en aduana."
+        },
+        "assessment": {
+          "type": "object",
+          "description": "Totals assessed for the whole declaration. / Totales liquidados para toda la declaración.",
+          "required": ["customs_value", "duties_taxes", "total_duties_taxes", "total_landed_cost"],
+          "properties": {
+            "customs_value": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+              "description": "Customs value accepted by customs. / Valor en aduana aceptado por la aduana.",
+              "examples": [
+                {
+                  "value": "222000.00",
+                  "currency": "VES"
+                }
+              ]
+            },
+            "duties_taxes": {
+              "type": "array",
+              "description": "Duties, taxes and fees assessed. / Derechos, impuestos y tasas liquidados.",
+              "items": {
+                "$ref": "#/$defs/taxLine"
+              }
+            },
+            "total_duties_taxes": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+              "description": "Sum of duties_taxes. / Suma de duties_taxes.",
+              "examples": [
+                {
+                  "value": "24420.00",
+                  "currency": "VES"
+                }
+              ]
+            },
+            "other_costs": {
+              "type": "array",
+              "description": "Costs of nationalisation that customs does not assess. / Costos de nacionalización que la aduana no liquida.",
+              "items": {
+                "type": "object",
+                "description": "One additional cost. / Un costo adicional.",
+                "required": ["type", "amount"],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "CUSTOMS_AGENCY_FEE",
+                      "STORAGE",
+                      "PORT_HANDLING",
+                      "INLAND_FREIGHT",
+                      "INSPECTION",
+                      "OTHER"
+                    ],
+                    "description": "Kind of cost. / Clase de costo.",
+                    "examples": ["CUSTOMS_AGENCY_FEE", "STORAGE"]
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "What the cost is. / En qué consiste el costo.",
+                    "examples": ["Honorarios de agencia aduanal"]
+                  },
+                  "amount": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                    "description": "Amount of the cost. / Monto del costo.",
+                    "examples": [
+                      {
+                        "value": "5000.00",
+                        "currency": "VES"
+                      }
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "total_landed_cost": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+              "description": "Customs value plus duties, taxes and other costs. / Valor en aduana más tributos y otros costos.",
+              "examples": [
+                {
+                  "value": "254000.00",
+                  "currency": "VES"
+                }
+              ]
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "payment": {
+          "type": "object",
+          "description": "Payment of the assessment. / Pago de la liquidación.",
+          "required": ["reference", "paid_at", "amount"],
+          "properties": {
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Payment or receipt reference. / Referencia del pago o del recibo.",
+              "examples": ["PAY-EXAMPLE-778812"]
+            },
+            "paid_at": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+              "description": "Payment instant. / Instante del pago.",
+              "examples": ["2026-12-01T10:05:00-04:00"]
+            },
+            "amount": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+              "description": "Amount paid. / Monto pagado.",
+              "examples": [
+                {
+                  "value": "24420.00",
+                  "currency": "VES"
+                }
+              ]
+            },
+            "bank_name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Bank through which it was paid. / Banco por el que se pagó.",
+              "examples": ["Banco Ejemplo"]
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "lines": {
+          "type": "array",
+          "description": "Result per goods item, with the landed cost per product and lot. / Resultado por ítem de mercancía, con el costo nacionalizado por producto y lote.",
+          "items": {
+            "type": "object",
+            "description": "One goods item. / Un ítem de mercancía.",
+            "required": ["line_id", "product", "trade", "qty", "customs_value", "landed_cost"],
+            "properties": {
+              "line_id": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Line number, unique in the document. / Número de línea, único en el documento.",
+                "examples": [1]
+              },
+              "source": {
+                "type": "object",
+                "description": "Line of the commercial invoice this line comes from. / Línea de la factura comercial de la que proviene esta línea.",
+                "required": ["document_number", "line_id"],
+                "properties": {
+                  "document_number": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Invoice number. / Número de la factura.",
+                    "examples": ["FE-2026-000812"]
+                  },
+                  "line_id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "line_id in that invoice. / line_id en esa factura.",
+                    "examples": [1]
+                  }
+                },
+                "unevaluatedProperties": false
+              },
+              "product": {
+                "$ref": "https://schemas.fidex.io/v1/common/product-identity",
+                "description": "Product identity, as in the invoice. / Identidad del producto, como en la factura."
+              },
+              "trade": {
+                "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeItem",
+                "required": ["tariff_code"],
+                "description": "Tariff code under which the line was cleared. / Código arancelario con el que se despachó la línea."
+              },
+              "qty": {
+                "type": "object",
+                "description": "Quantity cleared. / Cantidad desaduanada.",
+                "required": ["uom", "cleared"],
+                "properties": {
+                  "uom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Commercial unit of measure. / Unidad de medida comercial.",
+                    "examples": ["Caja"]
+                  },
+                  "cleared": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Quantity cleared. / Cantidad desaduanada.",
+                    "examples": [1000]
+                  }
+                },
+                "unevaluatedProperties": false
+              },
+              "lots": {
+                "type": "array",
+                "description": "Lots of the line with their quantities. Quantities add up to the line quantity. / Lotes de la línea con sus cantidades. Las cantidades suman la cantidad de la línea.",
+                "items": {
+                  "type": "object",
+                  "description": "One manufacturing lot. / Un lote de fabricación.",
+                  "required": ["lot_number", "expiry_date", "qty"],
+                  "properties": {
+                    "lot_number": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Lot or batch number. / Número de lote.",
+                      "examples": ["LOT-A2611"]
+                    },
+                    "expiry_date": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "Expiry date of the lot. / Fecha de vencimiento del lote.",
+                      "examples": ["2028-06-30"]
+                    },
+                    "qty": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "description": "Quantity of this lot, in the line's uom. / Cantidad de este lote, en la unidad de la línea.",
+                      "examples": [600]
+                    }
+                  },
+                  "unevaluatedProperties": false
+                },
+                "minItems": 1
+              },
+              "customs_value": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                "description": "Customs value of the line. / Valor en aduana de la línea.",
+                "examples": [
+                  {
+                    "value": "138750.00",
+                    "currency": "VES"
+                  }
+                ]
+              },
+              "duties_taxes": {
+                "type": "array",
+                "description": "Duties, taxes and fees assessed on the line. / Derechos, impuestos y tasas liquidados a la línea.",
+                "items": {
+                  "$ref": "#/$defs/taxLine"
+                }
+              },
+              "landed_cost": {
+                "type": "object",
+                "description": "Cost of the line once nationalised. Every lot of the line carries the same unit cost. / Costo de la línea una vez nacionalizada. Todos los lotes de la línea llevan el mismo costo unitario.",
+                "required": ["total", "per_unit"],
+                "properties": {
+                  "other_costs_allocated": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                    "description": "Share of assessment.other_costs allocated to the line. / Parte de assessment.other_costs asignada a la línea.",
+                    "examples": [
+                      {
+                        "value": "4737.50",
+                        "currency": "VES"
+                      }
+                    ]
+                  },
+                  "total": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                    "description": "Customs value plus duties, taxes and allocated costs. / Valor en aduana más tributos y costos asignados.",
+                    "examples": [
+                      {
+                        "value": "158750.00",
+                        "currency": "VES"
+                      }
+                    ]
+                  },
+                  "per_unit": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                    "description": "total divided by qty.cleared. / total dividido entre qty.cleared.",
+                    "examples": [
+                      {
+                        "value": "158.75",
+                        "currency": "VES"
+                      }
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "unevaluatedProperties": false
+          },
+          "minItems": 1
+        },
+        "source_evidence": {
+          "type": "object",
+          "description": "Where the figures of this notice were taken from, so they can be audited against the customs output. / De dónde se tomaron las cifras de este aviso, para poder auditarlas contra la salida del sistema aduanero.",
+          "required": ["format", "extraction"],
+          "properties": {
+            "format": {
+              "type": "string",
+              "enum": ["CUSTOMS_SYSTEM_XML", "PDF", "PAPER_SCAN", "MANUAL"],
+              "description": "Form of the source. / Forma de la fuente.",
+              "examples": ["PDF", "CUSTOMS_SYSTEM_XML"]
+            },
+            "extraction": {
+              "type": "string",
+              "enum": ["XML_MAPPING", "DOCUMENT_PARSER", "MANUAL_ENTRY"],
+              "description": "How the figures were obtained. DOCUMENT_PARSER and MANUAL_ENTRY results should be reviewed by a person before posting to the ERP. / Cómo se obtuvieron las cifras. Los resultados DOCUMENT_PARSER y MANUAL_ENTRY deberían ser revisados por una persona antes de asentarse en el ERP.",
+              "examples": ["DOCUMENT_PARSER"]
+            },
+            "filename": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the source file. / Nombre del archivo fuente.",
+              "examples": ["liquidacion-004412.pdf"]
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "description": "SHA-256 of the source file, lower-case hex. / SHA-256 del archivo fuente, en hexadecimal minúsculo.",
+              "examples": ["9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"]
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "document_info": {
+                "properties": {
+                  "status": {
+                    "enum": ["PAID", "RELEASED"]
+                  }
+                },
+                "required": ["status"]
+              }
+            },
+            "required": ["document_info"]
+          },
+          "then": {
+            "required": ["payment"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "document_info": {
+                "properties": {
+                  "status": {
+                    "const": "RELEASED"
+                  }
+                },
+                "required": ["status"]
+              }
+            },
+            "required": ["document_info"]
+          },
+          "then": {
+            "properties": {
+              "document_info": {
+                "required": ["released_at"]
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

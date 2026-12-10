@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/common/logistic-unit",
+  "title": "Logistic Unit (Package)",
+  "description": "One physical package of a shipment: a pallet, carton, cooler or similar unit. Identified by a GS1 SSCC when the unit is GS1-labelled, or by the marks and numbers printed on it otherwise. A unit may be nested inside another through parent_sscc. / Un bulto físico de un despacho: palé, caja, cava o unidad similar. Se identifica con un SSCC GS1 cuando el bulto lleva etiqueta GS1, o con las marcas y números impresos en él en caso contrario. Un bulto puede ir dentro de otro mediante parent_sscc.",
+  "type": "object",
+  "$defs": {
+    "weight": {
+      "type": "object",
+      "description": "Physical weight with an explicit unit. / Peso físico con unidad explícita.",
+      "required": ["value", "uom"],
+      "properties": {
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Magnitude of the weight. / Magnitud del peso.",
+          "examples": [50, 12.5]
+        },
+        "uom": {
+          "type": "string",
+          "enum": ["KGM", "GRM", "LBR", "TNE"],
+          "description": "UN/ECE Recommendation 20 unit code: KGM kilogram, GRM gram, LBR pound, TNE tonne. / Código de unidad de la Recomendación 20 de UN/ECE: KGM kilogramo, GRM gramo, LBR libra, TNE tonelada.",
+          "examples": ["KGM"]
+        }
+      },
+      "examples": [
+        {
+          "value": 50,
+          "uom": "KGM"
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "properties": {
+    "sscc": {
+      "$ref": "https://schemas.fidex.io/v1/common/patterns#/$defs/sscc",
+      "description": "SSCC of this logistic unit. / SSCC de este bulto.",
+      "examples": ["175912340000000011"]
+    },
+    "package_number": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Marks and numbers printed on the package, used when the unit carries no SSCC. Unique within the document. / Marcas y números impresos en el bulto, usados cuando no lleva SSCC. Únicos dentro del documento.",
+      "examples": ["PKG-001", "1/12"]
+    },
+    "package_type": {
+      "type": "string",
+      "enum": ["PALLET", "CARTON", "CASE", "CRATE", "DRUM", "BAG", "COOLER", "OTHER"],
+      "description": "Kind of logistic unit. COOLER is an insulated or refrigerated unit for cold-chain goods. / Clase de bulto. COOLER es una unidad aislada o refrigerada para mercancía con cadena de frío.",
+      "examples": ["PALLET", "CARTON", "COOLER"]
+    },
+    "parent_sscc": {
+      "$ref": "https://schemas.fidex.io/v1/common/patterns#/$defs/sscc",
+      "description": "SSCC of the unit that contains this one (for example the pallet holding this carton). Absent on outermost units. / SSCC del bulto que contiene a este (por ejemplo el palé que lleva esta caja). Ausente en los bultos exteriores.",
+      "examples": ["175912340000000011"]
+    },
+    "gross_weight": {
+      "$ref": "https://schemas.fidex.io/v1/common/logistic-unit#/$defs/weight",
+      "description": "Weight of the unit including packaging. / Peso del bulto incluyendo el embalaje.",
+      "examples": [
+        {
+          "value": 50,
+          "uom": "KGM"
+        }
+      ]
+    },
+    "net_weight": {
+      "$ref": "https://schemas.fidex.io/v1/common/logistic-unit#/$defs/weight",
+      "description": "Weight of the goods without packaging. / Peso de la mercancía sin embalaje.",
+      "examples": [
+        {
+          "value": 45,
+          "uom": "KGM"
+        }
+      ]
+    },
+    "temperature_range": {
+      "type": "object",
+      "description": "Storage temperature range the unit must be kept in, in degrees Celsius. / Rango de temperatura de conservación del bulto, en grados Celsius.",
+      "required": ["min_celsius", "max_celsius"],
+      "properties": {
+        "min_celsius": {
+          "type": "number",
+          "description": "Lower limit. / Límite inferior.",
+          "examples": [2]
+        },
+        "max_celsius": {
+          "type": "number",
+          "description": "Upper limit. / Límite superior.",
+          "examples": [8]
+        }
+      },
+      "examples": [
+        {
+          "min_celsius": 2,
+          "max_celsius": 8
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "seal_number": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Security seal applied to the unit. / Precinto de seguridad aplicado al bulto.",
+      "examples": ["SEAL-004417"]
+    }
+  },
+  "anyOf": [
+    {
+      "required": ["sscc"]
+    },
+    {
+      "required": ["package_number"]
+    }
+  ],
+  "unevaluatedProperties": false
+}

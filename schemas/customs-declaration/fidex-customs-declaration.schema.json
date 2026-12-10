@@ -1,0 +1,473 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fidex.io/v1/customs-declaration/schema",
+  "title": "FideX Customs Declaration Data",
+  "description": "Country-neutral data set needed to prepare a customs goods declaration from a commercial invoice and a despatch advice. Draft. It is the input of a national translator (for example to an ASYCUDA/SIDUNEA declaration); it is not a declaration, carries no legal effect, and the customs agent remains responsible for classification and filing. / Conjunto de datos neutro respecto al país, necesario para preparar una declaración de aduanas a partir de una factura comercial y un aviso de despacho. Borrador. Es la entrada de un traductor nacional (por ejemplo hacia una declaración ASYCUDA/SIDUNEA); no es una declaración, no tiene efecto legal, y el agente aduanal sigue siendo responsable de la clasificación y la presentación.",
+  "type": "object",
+  "required": ["kontext_routing", "payload"],
+  "properties": {
+    "kontext_routing": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.fidex.io/v1/common/kontext-routing"
+        },
+        {
+          "properties": {
+            "document_type": {
+              "const": "FIDEX_CUSTOMS_DECLARATION_JSON"
+            }
+          }
+        }
+      ],
+      "description": "Existing AS5 routing envelope. / Sobre AS5 de enrutamiento existente.",
+      "examples": [
+        {
+          "tenant_id": "tenant-drogueria-x",
+          "receiver_id": "partner-agencia-aduanal-ejemplo",
+          "document_type": "FIDEX_CUSTOMS_DECLARATION_JSON",
+          "correlation_id": "PO-2026-0457"
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Customs declaration data. / Datos para la declaración de aduanas.",
+      "required": ["document_info", "references", "parties", "trade", "valuation", "lines"],
+      "properties": {
+        "document_info": {
+          "type": "object",
+          "description": "Identity and state of this data set. / Identidad y estado de este conjunto de datos.",
+          "required": ["version", "doc_type", "document_number", "created_at", "status", "flow"],
+          "properties": {
+            "version": {
+              "type": "string",
+              "const": "1.0",
+              "description": "Customs profile version. / Versión del perfil aduanal.",
+              "examples": ["1.0"]
+            },
+            "doc_type": {
+              "type": "string",
+              "const": "CUSTOMS_DECLARATION_DATA",
+              "description": "Business document kind. / Clase de documento de negocio.",
+              "examples": ["CUSTOMS_DECLARATION_DATA"]
+            },
+            "document_number": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Number assigned by the sender; unique per sender. / Número asignado por el emisor; único por emisor.",
+              "examples": ["CDD-2026-0031"]
+            },
+            "created_at": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+              "description": "Creation instant. / Instante de creación.",
+              "examples": ["2026-11-24T09:00:00-04:00"]
+            },
+            "status": {
+              "type": "string",
+              "enum": ["DRAFT", "READY_FOR_FILING", "FILED", "CANCELLED"],
+              "description": "DRAFT: still missing data. READY_FOR_FILING: complete enough for the customs agent to file. FILED: the agent lodged a declaration built from it. CANCELLED: withdrawn. / DRAFT: aún faltan datos. READY_FOR_FILING: completo para que el agente aduanal presente. FILED: el agente presentó una declaración construida a partir de él. CANCELLED: retirado.",
+              "examples": ["DRAFT", "READY_FOR_FILING"]
+            },
+            "flow": {
+              "type": "string",
+              "enum": ["IMPORT", "EXPORT"],
+              "description": "Direction of the operation. / Sentido de la operación.",
+              "examples": ["IMPORT"]
+            },
+            "procedure_code": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Customs procedure or regime code as defined by the national customs system. Opaque to FideX. / Código de régimen o procedimiento aduanero según el sistema aduanero nacional. Opaco para FideX.",
+              "examples": ["IM4"]
+            },
+            "customs_office": {
+              "type": "object",
+              "description": "Customs office where the declaration is lodged. Codes are national. / Aduana donde se presenta la declaración. Los códigos son nacionales.",
+              "required": ["name"],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Office code used by the customs system. / Código de la aduana en el sistema aduanero.",
+                  "examples": ["OFFICE-EXAMPLE"]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Office name. / Nombre de la aduana.",
+                  "examples": ["Aduana Principal de Puerto Cabello"]
+                }
+              },
+              "unevaluatedProperties": false
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "references": {
+          "type": "array",
+          "description": "Commercial documents this document is built from, by business number. MUST contain the commercial invoice and the purchase or consignment order it answers. / Documentos comerciales de los que parte este documento, por número de negocio. DEBE contener la factura comercial y la orden de compra o de consignación a la que responde.",
+          "items": {
+            "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/documentReference"
+          },
+          "minItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "doc_type": {
+                    "const": "INVOICE"
+                  }
+                },
+                "required": ["doc_type"]
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "doc_type": {
+                    "enum": ["PURCHASE_ORDER", "CONSIGNMENT_ORDER"]
+                  }
+                },
+                "required": ["doc_type"]
+              }
+            }
+          ]
+        },
+        "parties": {
+          "type": "object",
+          "description": "Parties to the operation. / Participantes de la operación.",
+          "required": ["exporter", "importer"],
+          "properties": {
+            "exporter": {
+              "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeParty",
+              "description": "Seller or consignor abroad. / Vendedor o remitente en el exterior."
+            },
+            "importer": {
+              "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeParty",
+              "description": "Consignee that nationalises the goods. / Consignatario que nacionaliza la mercancía."
+            },
+            "declarant": {
+              "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeParty",
+              "description": "Customs agent that files the declaration. / Agente aduanal que presenta la declaración."
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "trade": {
+          "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeTerms",
+          "required": ["incoterm", "country_of_export"],
+          "description": "Delivery term, freight, insurance, transport document, ports and countries of the shipment. / Condición de entrega, flete, seguro, documento de transporte, puertos y países del embarque."
+        },
+        "valuation": {
+          "type": "object",
+          "description": "Values the customs value is built from. Amounts stay in their own currency; conversion is explicit. / Valores a partir de los cuales se construye el valor en aduana. Los montos se mantienen en su moneda; la conversión es explícita.",
+          "required": ["invoice_total", "apportionment_basis"],
+          "properties": {
+            "invoice_total": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+              "description": "Total of the commercial invoice. / Total de la factura comercial.",
+              "examples": [
+                {
+                  "value": "4000.00",
+                  "currency": "USD"
+                }
+              ]
+            },
+            "customs_value": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+              "description": "Value for customs purposes: invoice value adjusted by freight, insurance and other costs according to the Incoterm. / Valor en aduana: valor de factura ajustado por flete, seguro y otros costos según el Incoterm.",
+              "examples": [
+                {
+                  "value": "4440.00",
+                  "currency": "USD"
+                }
+              ]
+            },
+            "apportionment_basis": {
+              "type": "string",
+              "enum": ["GROSS_WEIGHT", "NET_WEIGHT", "INVOICE_VALUE"],
+              "description": "Key used to distribute freight, insurance and other costs across the lines. / Clave usada para distribuir flete, seguro y otros costos entre las líneas.",
+              "examples": ["GROSS_WEIGHT", "INVOICE_VALUE"]
+            },
+            "exchange_rate": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/exchangeRate",
+              "description": "Rate to the currency of the customs system, when already known. / Tasa hacia la moneda del sistema aduanero, cuando ya se conoce."
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "packaging": {
+          "type": "object",
+          "description": "Packages and containers of the shipment. / Bultos y contenedores del embarque.",
+          "required": ["total_packages", "total_gross_weight"],
+          "properties": {
+            "total_packages": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Number of outermost packages. / Número de bultos exteriores.",
+              "examples": [2]
+            },
+            "total_gross_weight": {
+              "$ref": "https://schemas.fidex.io/v1/common/logistic-unit#/$defs/weight",
+              "description": "Gross weight of the shipment. / Peso bruto del embarque.",
+              "examples": [
+                {
+                  "value": 80,
+                  "uom": "KGM"
+                }
+              ]
+            },
+            "total_net_weight": {
+              "$ref": "https://schemas.fidex.io/v1/common/logistic-unit#/$defs/weight",
+              "description": "Net weight of the shipment. / Peso neto del embarque.",
+              "examples": [
+                {
+                  "value": 72,
+                  "uom": "KGM"
+                }
+              ]
+            },
+            "packages": {
+              "type": "array",
+              "description": "Logistic units of the shipment. / Bultos del embarque.",
+              "items": {
+                "$ref": "https://schemas.fidex.io/v1/common/logistic-unit"
+              },
+              "minItems": 1
+            },
+            "containers": {
+              "type": "array",
+              "description": "Freight containers. / Contenedores de carga.",
+              "items": {
+                "type": "object",
+                "description": "One freight container. / Un contenedor de carga.",
+                "required": ["number"],
+                "properties": {
+                  "number": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{4}[0-9]{7}$",
+                    "description": "Container number in ISO 6346 format. / Número de contenedor en formato ISO 6346.",
+                    "examples": ["ABCU1234560"]
+                  },
+                  "type": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Container size and type code. / Código de tamaño y tipo del contenedor.",
+                    "examples": ["45R1"]
+                  },
+                  "seal_number": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Seal number. / Número de precinto.",
+                    "examples": ["SEAL-118822"]
+                  }
+                },
+                "unevaluatedProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "lines": {
+          "type": "array",
+          "description": "Goods items. One line per product and tariff classification. / Ítems de mercancía. Una línea por producto y clasificación arancelaria.",
+          "items": {
+            "type": "object",
+            "description": "One goods item. / Un ítem de mercancía.",
+            "required": ["line_id", "product", "trade", "qty", "value"],
+            "properties": {
+              "line_id": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Line number, unique in the document. / Número de línea, único en el documento.",
+                "examples": [1]
+              },
+              "source": {
+                "type": "object",
+                "description": "Line of the commercial invoice this line comes from. / Línea de la factura comercial de la que proviene esta línea.",
+                "required": ["document_number", "line_id"],
+                "properties": {
+                  "document_number": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Invoice number. / Número de la factura.",
+                    "examples": ["FE-2026-000812"]
+                  },
+                  "line_id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "line_id in that invoice. / line_id en esa factura.",
+                    "examples": [1]
+                  }
+                },
+                "unevaluatedProperties": false
+              },
+              "product": {
+                "$ref": "https://schemas.fidex.io/v1/common/product-identity",
+                "description": "Product identity, as in the invoice. / Identidad del producto, como en la factura."
+              },
+              "goods_description": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Description of the goods in the wording required by customs. / Descripción de la mercancía en los términos que exige la aduana.",
+                "examples": [
+                  "Medicamento para uso humano, amoxicilina 500 mg, cápsulas, acondicionado para la venta al por menor"
+                ]
+              },
+              "trade": {
+                "$ref": "https://schemas.fidex.io/v1/common/trade#/$defs/tradeItem",
+                "required": ["tariff_code", "country_of_origin"],
+                "description": "Tariff code, origin, weights and permits of the line. / Código arancelario, origen, pesos y permisos de la línea."
+              },
+              "qty": {
+                "type": "object",
+                "description": "Commercial quantity. / Cantidad comercial.",
+                "required": ["uom", "declared"],
+                "properties": {
+                  "uom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Commercial unit of measure. / Unidad de medida comercial.",
+                    "examples": ["Caja"]
+                  },
+                  "declared": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Quantity declared. / Cantidad declarada.",
+                    "examples": [1000]
+                  }
+                },
+                "unevaluatedProperties": false
+              },
+              "lots": {
+                "type": "array",
+                "description": "Lots of the line with their quantities. Quantities add up to the line quantity. / Lotes de la línea con sus cantidades. Las cantidades suman la cantidad de la línea.",
+                "items": {
+                  "type": "object",
+                  "description": "One manufacturing lot. / Un lote de fabricación.",
+                  "required": ["lot_number", "expiry_date", "qty"],
+                  "properties": {
+                    "lot_number": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Lot or batch number. / Número de lote.",
+                      "examples": ["LOT-A2611"]
+                    },
+                    "expiry_date": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "Expiry date of the lot. / Fecha de vencimiento del lote.",
+                      "examples": ["2028-06-30"]
+                    },
+                    "qty": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "description": "Quantity of this lot, in the line's uom. / Cantidad de este lote, en la unidad de la línea.",
+                      "examples": [600]
+                    }
+                  },
+                  "unevaluatedProperties": false
+                },
+                "minItems": 1
+              },
+              "value": {
+                "type": "object",
+                "description": "Value of the line and the costs apportioned to it. / Valor de la línea y los costos que se le distribuyen.",
+                "required": ["invoice"],
+                "properties": {
+                  "invoice": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                    "description": "Invoice value of the line. / Valor de factura de la línea.",
+                    "examples": [
+                      {
+                        "value": "2500.00",
+                        "currency": "USD"
+                      }
+                    ]
+                  },
+                  "freight": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                    "description": "Freight apportioned to the line. / Flete distribuido a la línea.",
+                    "examples": [
+                      {
+                        "value": "250.00",
+                        "currency": "USD"
+                      }
+                    ]
+                  },
+                  "insurance": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                    "description": "Insurance apportioned to the line. / Seguro distribuido a la línea.",
+                    "examples": [
+                      {
+                        "value": "25.00",
+                        "currency": "USD"
+                      }
+                    ]
+                  },
+                  "other": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                    "description": "Other costs apportioned to the line. / Otros costos distribuidos a la línea.",
+                    "examples": [
+                      {
+                        "value": "0.00",
+                        "currency": "USD"
+                      }
+                    ]
+                  },
+                  "customs_value": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                    "description": "Customs value of the line. / Valor en aduana de la línea.",
+                    "examples": [
+                      {
+                        "value": "2775.00",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "unevaluatedProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "document_info": {
+                "properties": {
+                  "status": {
+                    "enum": ["READY_FOR_FILING", "FILED"]
+                  }
+                },
+                "required": ["status"]
+              }
+            },
+            "required": ["document_info"]
+          },
+          "then": {
+            "required": ["packaging"],
+            "properties": {
+              "trade": {
+                "required": ["transport_document"]
+              },
+              "parties": {
+                "required": ["declarant"]
+              },
+              "valuation": {
+                "required": ["customs_value"]
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

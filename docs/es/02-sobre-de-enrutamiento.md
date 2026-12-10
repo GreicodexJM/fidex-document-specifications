@@ -61,7 +61,7 @@ Tipo de documento legible por máquina. El hub lo usa para aplicar reglas de enr
 | `GS1_CUSTOMER_MASTER_JSON` | Adaptador de upsert `res.partner` en ERP |
 | `GS1_CATALOG_JSON` | Motor de sincronización de catálogo + validación Merkle |
 | `GS1_ORDER_JSON` | Máquina de estados del ciclo de vida de órdenes |
-| `GS1_DESPATCH_ADVICE_JSON` | Evento logístico + recepción en almacén |
+| `GS1_DESADV_JSON` | Evento logístico + recepción en almacén |
 | `GS1_INVOICE_JSON` | Cumplimiento fiscal + observador SENIAT |
 | `GS1_RETENTION_JSON` *(v1.1)* | Procesamiento del agente de retención |
 

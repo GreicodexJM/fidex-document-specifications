@@ -86,7 +86,7 @@ El contenido comercial real. Solo el emisor y el receptor (y en ciertos casos, e
 | `GS1_ORDER_JSON` | `PURCHASE_ORDER` | Solicitud de orden del comprador ("Orden de Compra") |
 | `GS1_ORDER_JSON` | `QUOTE` | Propuesta con precio del proveedor ("Presupuesto") |
 | `GS1_ORDER_JSON` | `ORDER_CONFIRMED` | El comprador confirma el presupuesto ("Orden Confirmada") |
-| `GS1_DESPATCH_ADVICE_JSON` | `DESPATCH_ADVICE` | Aviso de envío con trazabilidad de lotes ("Nota de Entrega") |
+| `GS1_DESADV_JSON` | `DESPATCH_ADVICE` | Aviso de envío con trazabilidad de lotes ("Nota de Entrega") |
 | `GS1_INVOICE_JSON` | `INVOICE` | Factura fiscal |
 | `GS1_INVOICE_JSON` *(v1.1)* | `CREDIT_NOTE` | Nota de Crédito |
 | `GS1_INVOICE_JSON` *(v1.1)* | `DEBIT_NOTE` | Nota de Débito |

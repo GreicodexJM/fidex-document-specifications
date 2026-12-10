@@ -24,6 +24,7 @@
         "GS1_CUSTOMER_MASTER_JSON",
         "GS1_CATALOG_JSON",
         "GS1_ORDER_JSON",
+        "GS1_DESADV_JSON",
         "GS1_DESPATCH_ADVICE_JSON",
         "GS1_INVOICE_JSON",
         "GS1_RETENTION_JSON",
@@ -34,9 +35,11 @@
         "FIDEX_COLLECTION_REQUEST_JSON",
         "FIDEX_REMITTANCE_ADVICE_JSON",
         "FIDEX_RECONCILIATION_JSON",
-        "FIDEX_CASH_POSITION_JSON"
+        "FIDEX_CASH_POSITION_JSON",
+        "FIDEX_CUSTOMS_DECLARATION_JSON",
+        "FIDEX_CUSTOMS_CLEARANCE_JSON"
       ],
-      "description": "Machine-readable document type enum. Used by the AS5 Hub to select routing rules, JSONata translation maps, and compliance hooks (e.g., SENIAT observer for GS1_INVOICE_JSON). / Enum de tipo de documento legible por máquina. Usado por el Hub para seleccionar reglas de enrutamiento y mapas de traducción JSONata.",
+      "description": "Machine-readable document type enum. Used by the AS5 Hub to select routing rules, JSONata translation maps, and compliance hooks (e.g., SENIAT observer for GS1_INVOICE_JSON). GS1_DESADV_JSON is the canonical despatch advice identifier, as registered by the FideX AS5 protocol; GS1_DESPATCH_ADVICE_JSON is a deprecated alias kept for backward compatibility. / Enum de tipo de documento legible por máquina. Usado por el Hub para seleccionar reglas de enrutamiento y mapas de traducción JSONata. GS1_DESADV_JSON es el identificador canónico del aviso de despacho, tal como lo registra el protocolo FideX AS5; GS1_DESPATCH_ADVICE_JSON es un alias obsoleto que se conserva por compatibilidad.",
       "examples": ["GS1_INVOICE_JSON", "GS1_ORDER_JSON", "GS1_RETENTION_JSON", "GS1_CATALOG_JSON"]
     },
     "correlation_id": {

@@ -64,12 +64,16 @@ comerciales existentes se conservan. Empezar por el
 | Orden de Compra | `GS1_ORDER_JSON` | `PURCHASE_ORDER` | Orden de Compra | Solicitud iniciada por el comprador |
 | Presupuesto | `GS1_ORDER_JSON` | `QUOTE` | Presupuesto | Respuesta cotizada del proveedor |
 | Orden Confirmada | `GS1_ORDER_JSON` | `ORDER_CONFIRMED` | Orden Confirmada | Comprador confirma el presupuesto del proveedor |
-| Nota de Entrega | `GS1_DESPATCH_ADVICE_JSON` | `DESPATCH_ADVICE` | Nota de Entrega / ASN | Aviso de despacho con trazabilidad de lotes SSCC |
+| Nota de Entrega | `GS1_DESADV_JSON` (alias obsoleto `GS1_DESPATCH_ADVICE_JSON`) | `DESPATCH_ADVICE` | Nota de Entrega / ASN | Aviso de despacho con uno o varios bultos SSCC, trazabilidad de lotes y extensión opcional de comercio exterior |
 | Factura | `GS1_INVOICE_JSON` | `INVOICE` | Factura | Documento fiscal con cumplimiento multi-moneda SENIAT |
 | **Nota de Crédito** | `GS1_INVOICE_JSON` | **`CREDIT_NOTE`** | **Nota de Crédito** | **Reduce una factura previa (devoluciones, ajustes de precio)** |
 | **Nota de Débito** | `GS1_INVOICE_JSON` | **`DEBIT_NOTE`** | **Nota de Débito** | **Incrementa una factura previa (cargos omitidos, correcciones)** |
 | **Retención IVA** | `GS1_RETENTION_JSON` | **`RETENTION_IVA`** | **Comp. Retención IVA** | **75% retención IVA por Contribuyentes Especiales (Prov. 049/056)** |
 | **Retención ISLR** | `GS1_RETENTION_JSON` | **`RETENTION_ISLR`** | **Comp. Retención ISLR** | **Retención ISLR según Decreto 1808 Tabla 26** |
+| **Datos para la Declaración de Aduanas** | `FIDEX_CUSTOMS_DECLARATION_JSON` | **`CUSTOMS_DECLARATION_DATA`** | **Datos para la DUA** | **Borrador: conjunto de datos neutro para preparar una declaración de aduanas** |
+| **Aviso de Desaduanamiento** | `FIDEX_CUSTOMS_CLEARANCE_JSON` | **`CUSTOMS_CLEARANCE_NOTICE`** | **Aviso de Desaduanamiento** | **Borrador: tributos pagados, fecha de levante y costo nacionalizado por producto y lote** |
+
+Comercio exterior y aduanas (borrador, sin publicar): ver [docs/es/16-comercio-exterior-aduanas.md](docs/es/16-comercio-exterior-aduanas.md).
 
 ---
 

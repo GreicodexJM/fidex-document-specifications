@@ -2,6 +2,16 @@
 
 ## What Works ✅
 
+### Foreign Trade and Customs Draft (Unreleased)
+- [x] Despatch advice: several packages with SSCC, per-line package allocations
+- [x] Optional foreign-trade extension on despatch advice and invoice
+- [x] `FIDEX_CUSTOMS_DECLARATION_JSON` and `FIDEX_CUSTOMS_CLEARANCE_JSON` schemas, examples, EN/ES docs
+- [x] `GS1_DESADV_JSON` canonical; `GS1_DESPATCH_ADVICE_JSON` deprecated alias
+- [x] Validation: 43 valid examples + 48 rejection fixtures; `make lint` passes
+- [ ] Mapping to SIDUNEA verified against a Venezuelan file
+- [ ] National translator and business-rule validator (outside this repository)
+- [ ] Review by a customs agent
+
 ### Finance Profile 1.0 Draft (Unreleased)
 - [x] Eight finance schemas: bank accounts, account reports, payment instructions, payment status, collection requests, remittance advice, reconciliation and cash position
 - [x] Shared exact-money, account, source, party, allocation and FX types

@@ -43,7 +43,7 @@ A **canonical JSON payload specification** repository that:
   - `PURCHASE_ORDER` — "Orden de Compra" (buyer initiates)
   - `QUOTE` — "Presupuesto" (vendor responds)
   - `ORDER_CONFIRMED` — "Orden Confirmada" (buyer confirms)
-- Advance Ship Notice (`GS1_DESPATCH_ADVICE_JSON`)
+- Advance Ship Notice (`GS1_DESADV_JSON`)
 - Invoice / Factura (`GS1_INVOICE_JSON`)
 
 ### Added in v1.1

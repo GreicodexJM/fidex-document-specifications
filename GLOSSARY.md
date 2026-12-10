@@ -52,7 +52,7 @@ Venezuelan presidential decree governing ISLR (income tax) withholding. *Tabla 2
 Catalog synchronization mode sending only changed products since the last update. Identified by `catalog_type: "DELTA_UPDATE"`. Contrast with `FULL_SYNC`. Uses Merkle root chaining to detect missed deltas.
 
 **Despatch Advice** *(Nota de Entrega / ASN)*  
-Document type `GS1_DESPATCH_ADVICE_JSON`. Sent by the vendor before or during shipment to notify the buyer of what is being shipped, with SSCC (pallet) tracking and lot/expiry information.
+Document type `GS1_DESADV_JSON` (the earlier name `GS1_DESPATCH_ADVICE_JSON` is a deprecated alias). Sent by the vendor before or during shipment to notify the buyer of what is being shipped, with one or many SSCC logistic units, lot/expiry information and, for cross-border shipments, an optional foreign-trade extension.
 
 **DLT (Distributed Ledger Technology)**  
 In FideX, used for Merkle anchoring of fiscal documents. The `docs/11-dlt-merkle-anchoring.md` spec defines an hourly Merkle rollup where document hashes are chained and anchored to an external ledger. The root hash appears in `FISCAL_CLEARED` J-MDN receipts.

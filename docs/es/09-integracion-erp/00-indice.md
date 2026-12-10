@@ -28,7 +28,7 @@ Cada tipo de documento FideX se mapea a un objeto nativo en cada ERP soportado:
 | `GS1_CUSTOMER_MASTER_JSON` | `CUSTOMER_MASTER` | `res.partner` | `Clientes` | `ClCliente` | `Clientes` | `OCRD` (C) |
 | `GS1_CATALOG_JSON` | `CATALOG_DELTA`, `CATALOG_FULL_SYNC` | `product.template` | `Inventario` | `Inventario` | *No aplica* | `OITM` |
 | `GS1_ORDER_JSON` | `PURCHASE_ORDER`, `QUOTE`, `ORDER_CONFIRMED` | `sale.order` / `purchase.order` | `PedidoVentas` | `VePedido` | *Solo importación* | `ORDR` / `OPOR` |
-| `GS1_DESPATCH_ADVICE_JSON` | `DESPATCH_ADVICE` | `stock.picking` | `GuiaDespacho` | `VeDespacho` | *No aplica* | `ODLN` |
+| `GS1_DESADV_JSON` | `DESPATCH_ADVICE` | `stock.picking` | `GuiaDespacho` | `VeDespacho` | *No aplica* | `ODLN` |
 | `GS1_INVOICE_JSON` | `INVOICE`, `CREDIT_NOTE`, `DEBIT_NOTE` | `account.move` | `Factura` / `NotaCredDeb` | `VeFactura` / Notas | `FactVentas` / `NotasCred` | `OINV` / `ORIN` |
 | `GS1_RETENTION_JSON` | `RETENTION_IVA`, `RETENTION_ISLR` | `account.move` (retención) | `ComprobantesRet` | `VeRetencion` | `ComprobantesRet` *(módulo principal)* | UDO `U_RETENCION` / `OWHT` |
 

@@ -82,7 +82,7 @@ The actual business content. Only the sender and receiver (and in certain cases,
 | `GS1_ORDER_JSON` | `PURCHASE_ORDER` | Buyer's order request ("Orden de Compra") |
 | `GS1_ORDER_JSON` | `QUOTE` | Vendor's priced proposal ("Presupuesto") |
 | `GS1_ORDER_JSON` | `ORDER_CONFIRMED` | Buyer confirms the quote ("Orden Confirmada") |
-| `GS1_DESPATCH_ADVICE_JSON` | `DESPATCH_ADVICE` | Ship notice with lot tracking ("Nota de Entrega") |
+| `GS1_DESADV_JSON` | `DESPATCH_ADVICE` | Ship notice with lot tracking ("Nota de Entrega") |
 | `GS1_INVOICE_JSON` | `INVOICE` | Fiscal invoice ("Factura") |
 | `GS1_INVOICE_JSON` *(v1.1)* | `CREDIT_NOTE` | Credit note ("Nota de Crédito") |
 | `GS1_INVOICE_JSON` *(v1.1)* | `DEBIT_NOTE` | Debit note ("Nota de Débito") |

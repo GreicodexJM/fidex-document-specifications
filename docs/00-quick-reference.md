@@ -12,7 +12,7 @@
 | `GS1_CUSTOMER_MASTER_JSON` | `gs1-customer-master.schema.json` | — |
 | `GS1_CATALOG_JSON` | `gs1-catalog.schema.json` | `DELTA_UPDATE`, `FULL_SYNC`, `MASTER_UPDATE` |
 | `GS1_ORDER_JSON` | `gs1-order.schema.json` | `PURCHASE_ORDER`, `QUOTE`, `ORDER_CONFIRMED` |
-| `GS1_DESPATCH_ADVICE_JSON` | `gs1-despatch-advice.schema.json` | `DESPATCH_ADVICE` |
+| `GS1_DESADV_JSON` (deprecated alias `GS1_DESPATCH_ADVICE_JSON`) | `gs1-despatch-advice.schema.json` | `DESPATCH_ADVICE` |
 | `GS1_INVOICE_JSON` | `gs1-invoice.schema.json` | `INVOICE`, `CREDIT_NOTE`, `DEBIT_NOTE` |
 | `GS1_RETENTION_JSON` | `gs1-retention.schema.json` | `RETENTION_IVA`, `RETENTION_ISLR` |
 | `FIDEX_BANK_ACCOUNT_JSON` | `fidex-bank-account.schema.json` | Finance draft: account directory |
@@ -23,6 +23,8 @@
 | `FIDEX_REMITTANCE_ADVICE_JSON` | `fidex-remittance-advice.schema.json` | Finance draft: invoice/retention allocations |
 | `FIDEX_RECONCILIATION_JSON` | `fidex-reconciliation.schema.json` | `MATCHED`, `PARTIAL`, `UNMATCHED`, `DISPUTED` |
 | `FIDEX_CASH_POSITION_JSON` | `fidex-cash-position.schema.json` | Finance draft: native-currency snapshot |
+| `FIDEX_CUSTOMS_DECLARATION_JSON` | `fidex-customs-declaration.schema.json` | Customs draft: `CUSTOMS_DECLARATION_DATA` |
+| `FIDEX_CUSTOMS_CLEARANCE_JSON` | `fidex-customs-clearance.schema.json` | Customs draft: `CUSTOMS_CLEARANCE_NOTICE` |
 | *(receipt)* | `gs1-jmdn.schema.json` | `NETWORK_DELIVERED`, `FISCAL_CLEARED` |
 
 ---

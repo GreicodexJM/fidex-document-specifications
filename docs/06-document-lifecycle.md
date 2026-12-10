@@ -154,12 +154,13 @@ This is the **binding commercial commitment** — once confirmed, the vendor is 
 
 **Who sends it**: Vendor (Laboratorio)
 **Who receives it**: Buyer (Droguería)
-**`document_type`**: `GS1_DESPATCH_ADVICE_JSON`
+**`document_type`**: `GS1_DESADV_JSON` (deprecated alias: `GS1_DESPATCH_ADVICE_JSON`)
 **`doc_type`**: `DESPATCH_ADVICE`
 
 When goods leave the vendor's warehouse, this Advance Ship Notice is sent. It provides:
 - **Carrier and driver details** (name, national ID, vehicle plate)
-- **SSCC** — the pallet barcode for one-scan receiving
+- **SSCC** — the pallet barcode for one-scan receiving. A shipment with several logistic units lists each one in `logistics.packaging.packages`, and each line says which units hold it through `package_allocations`
+- **Optional foreign-trade extension** (`trade`) — weights, origin, tariff codes, freight, insurance and Incoterm for cross-border shipments; see [16 — Foreign Trade and Customs](16-foreign-trade-customs.md)
 - **Lot numbers and expiry dates** per line — mandatory for pharmaceutical traceability
 - **Estimated delivery time**
 
@@ -167,7 +168,7 @@ The `related_order` links back to the `ORDER_CONFIRMED` number.
 
 **Status flow**: `PREPARED` → `SHIPPED` → `DELIVERED`
 
-**Example**: [`examples/despatch-advice/01-asn-standard.json`](../examples/despatch-advice/01-asn-standard.json)
+**Examples**: [`01-asn-standard.json`](../examples/despatch-advice/01-asn-standard.json) · [`02-asn-multi-package.json`](../examples/despatch-advice/02-asn-multi-package.json) · [`03-asn-import-trade-extension.json`](../examples/despatch-advice/03-asn-import-trade-extension.json)
 
 ---
 

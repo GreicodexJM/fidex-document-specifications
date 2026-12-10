@@ -1,0 +1,149 @@
+{
+  "kontext_routing": {
+    "tenant_id": "tenant-exportador-ejemplo",
+    "receiver_id": "partner-drogueria-x",
+    "document_type": "GS1_INVOICE_JSON",
+    "correlation_id": "PO-2026-0457"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.3",
+      "doc_type": "INVOICE",
+      "document_number": "FE-2026-000812",
+      "related_order": "PO-2026-0457",
+      "related_asn": "ASN-EXP-00231",
+      "status": "ISSUED",
+      "currency_base": "USD",
+      "dates": {
+        "issued_at": "2026-11-18T14:00:00Z",
+        "due_date": "2027-01-17T23:59:59Z"
+      }
+    },
+    "parties": {
+      "biller": {
+        "name": "Laboratorio Exportador Ejemplo S.A.S.",
+        "gln": "7700000000017"
+      },
+      "payer": {
+        "name": "Drogueria Distribuidora X",
+        "rif": "J-11111111-2"
+      },
+      "ship_to": {
+        "name": "Drogueria Distribuidora X",
+        "rif": "J-11111111-2"
+      }
+    },
+    "trade": {
+      "incoterm": {
+        "code": "FOB",
+        "named_place": "Cartagena",
+        "edition": "2020"
+      },
+      "freight": {
+        "value": "400.00",
+        "currency": "USD"
+      },
+      "insurance": {
+        "value": "40.00",
+        "currency": "USD"
+      },
+      "transport_mode": "SEA",
+      "transport_document": {
+        "type": "BILL_OF_LADING",
+        "number": "BL-EXAMPLE-0001",
+        "issued_at": "2026-11-20",
+        "carrier_name": "Naviera Ejemplo",
+        "vessel_or_flight": "MV EJEMPLO / 0042N"
+      },
+      "port_of_loading": "COCTG",
+      "port_of_discharge": "VEPBL",
+      "country_of_export": "CO",
+      "country_of_destination": "VE"
+    },
+    "lines": [
+      {
+        "line_id": 1,
+        "related_order_line": 1,
+        "product": {
+          "gtin": "7701234567019",
+          "vendor_part": "EXP-AMOX-500",
+          "description": "Amoxicilina 500mg x 21 capsulas"
+        },
+        "qty": {
+          "uom": "Caja",
+          "invoiced": 1000
+        },
+        "pricing": {
+          "unit_price": 2.5,
+          "currency": "USD"
+        },
+        "line_total_net": 2500.0,
+        "trade": {
+          "tariff_code": {
+            "hs_code": "300410"
+          },
+          "country_of_origin": "CO",
+          "gross_weight": {
+            "value": 50,
+            "uom": "KGM"
+          },
+          "net_weight": {
+            "value": 45,
+            "uom": "KGM"
+          },
+          "permits": [
+            {
+              "type": "SANITARY_REGISTRATION",
+              "number": "REG-EXAMPLE-001",
+              "authority": "MPPS"
+            }
+          ]
+        }
+      },
+      {
+        "line_id": 2,
+        "related_order_line": 2,
+        "product": {
+          "gtin": "7701234567026",
+          "vendor_part": "EXP-METF-850",
+          "description": "Metformina 850mg x 30 comprimidos"
+        },
+        "qty": {
+          "uom": "Caja",
+          "invoiced": 500
+        },
+        "pricing": {
+          "unit_price": 3.0,
+          "currency": "USD"
+        },
+        "line_total_net": 1500.0,
+        "trade": {
+          "tariff_code": {
+            "hs_code": "300490"
+          },
+          "country_of_origin": "CO",
+          "gross_weight": {
+            "value": 30,
+            "uom": "KGM"
+          },
+          "net_weight": {
+            "value": 27,
+            "uom": "KGM"
+          },
+          "permits": [
+            {
+              "type": "SANITARY_REGISTRATION",
+              "number": "REG-EXAMPLE-002",
+              "authority": "MPPS"
+            }
+          ]
+        }
+      }
+    ],
+    "summary": {
+      "total_lines": 2,
+      "total_net_usd": 4000.0,
+      "total_gross_usd": 4000.0
+    }
+  }
+}

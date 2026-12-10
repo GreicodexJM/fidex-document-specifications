@@ -1,0 +1,162 @@
+{
+  "kontext_routing": {
+    "tenant_id": "tenant-leti-01",
+    "receiver_id": "partner-drogueria-x",
+    "document_type": "GS1_DESADV_JSON",
+    "correlation_id": "ORD-2026-9921"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.3",
+      "doc_type": "DESPATCH_ADVICE",
+      "document_number": "ASN-88422",
+      "related_order": "ORD-2026-9921",
+      "status": "SHIPPED",
+      "dates": {
+        "issued_at": "2026-03-11T09:00:00Z",
+        "estimated_delivery": "2026-03-11T14:30:00Z"
+      }
+    },
+    "parties": {
+      "shipper": {
+        "name": "Laboratorios Leti - Almacen Central",
+        "rif": "J-00000000-1",
+        "gln": "7590000000001"
+      },
+      "ship_to": {
+        "name": "Farmacia El Pueblo, C.A.",
+        "rif": "J-22222222-3",
+        "sicm": "S-98765"
+      }
+    },
+    "logistics": {
+      "carrier": {
+        "name": "Logistica Yummy Fleet",
+        "tracking_reference": "YUM-8821-XX"
+      },
+      "driver": {
+        "name": "Pedro Perez",
+        "national_id": "V-12345678",
+        "vehicle_plate": "A12-BCD"
+      },
+      "packaging": {
+        "total_packages": 3,
+        "total_gross_weight": {
+          "value": 215,
+          "uom": "KGM"
+        },
+        "packages": [
+          {
+            "sscc": "175912340000000015",
+            "package_type": "PALLET",
+            "gross_weight": {
+              "value": 120,
+              "uom": "KGM"
+            }
+          },
+          {
+            "sscc": "175912340000000022",
+            "package_type": "PALLET",
+            "gross_weight": {
+              "value": 80,
+              "uom": "KGM"
+            }
+          },
+          {
+            "sscc": "175912340000000039",
+            "package_type": "COOLER",
+            "gross_weight": {
+              "value": 15,
+              "uom": "KGM"
+            },
+            "temperature_range": {
+              "min_celsius": 2,
+              "max_celsius": 8
+            },
+            "seal_number": "SEAL-004417"
+          }
+        ]
+      }
+    },
+    "lines": [
+      {
+        "line_id": 1,
+        "related_order_line": 1,
+        "product": {
+          "gtin": "7591234567890",
+          "vendor_part": "LETI-AMOX-500",
+          "description": "Amoxicilina 500mg x 21 capsulas"
+        },
+        "pharma_tracking": {
+          "lot_number": "L-202509A",
+          "expiry_date": "2028-09-01",
+          "manufacture_date": "2025-09-15"
+        },
+        "qty": {
+          "uom": "Caja",
+          "shipped": 50,
+          "ordered": 50
+        },
+        "package_allocations": [
+          {
+            "sscc": "175912340000000015",
+            "qty": 30
+          },
+          {
+            "sscc": "175912340000000022",
+            "qty": 20
+          }
+        ]
+      },
+      {
+        "line_id": 2,
+        "related_order_line": 2,
+        "product": {
+          "gtin": "7591234567904",
+          "vendor_part": "LETI-METF-850",
+          "description": "Metformina 850mg x 30 comprimidos"
+        },
+        "pharma_tracking": {
+          "lot_number": "L-202508B",
+          "expiry_date": "2028-08-15",
+          "manufacture_date": "2025-08-20"
+        },
+        "qty": {
+          "uom": "Caja",
+          "shipped": 25,
+          "ordered": 25
+        },
+        "package_allocations": [
+          {
+            "sscc": "175912340000000022",
+            "qty": 25
+          }
+        ]
+      },
+      {
+        "line_id": 3,
+        "related_order_line": 3,
+        "product": {
+          "gtin": "7591234567917",
+          "vendor_part": "LETI-INSU-NPH",
+          "description": "Insulina NPH 100 UI/ml x 10 ml"
+        },
+        "pharma_tracking": {
+          "lot_number": "L-202601C",
+          "expiry_date": "2027-07-31"
+        },
+        "qty": {
+          "uom": "Caja",
+          "shipped": 20,
+          "ordered": 20
+        },
+        "package_allocations": [
+          {
+            "sscc": "175912340000000039",
+            "qty": 20
+          }
+        ]
+      }
+    ]
+  }
+}

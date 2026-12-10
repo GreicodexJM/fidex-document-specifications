@@ -14,6 +14,7 @@ SCHEMA_INVOICE    := schemas/invoice/gs1-invoice.schema.json
 SCHEMA_RETENTION  := schemas/retention/gs1-retention.schema.json
 SCHEMA_JMDN       := schemas/jmdn/gs1-jmdn.schema.json
 FINANCE_DOMAINS   := bank-account account-report payment-instruction payment-status collection-request remittance-advice reconciliation cash-position
+CUSTOMS_DOMAINS   := customs-declaration customs-clearance
 
 AJV := node_modules/.bin/ajv
 PRETTIER := node_modules/.bin/prettier
@@ -32,7 +33,7 @@ install: ## Install npm dependencies (ajv-cli, prettier)
 
 ##@ Validation
 
-validate: validate-customer validate-catalog validate-order validate-despatch validate-invoice validate-retention validate-jmdn validate-finance ## Validate ALL examples against their schemas
+validate: validate-customer validate-catalog validate-order validate-despatch validate-invoice validate-retention validate-jmdn validate-finance validate-customs ## Validate ALL examples against their schemas
 	@echo ""
 	@echo "✅  All examples validated successfully."
 
@@ -84,10 +85,17 @@ validate-finance: ## Validate finance profile examples
 			-d "examples/$$domain/*.json" -r "$(SCHEMAS_COMMON_GLOB)" $(AJV_FLAGS); \
 	done
 
+validate-customs: ## Validate customs profile examples (declaration data and clearance notice)
+	@set -e; for domain in $(CUSTOMS_DOMAINS); do \
+		echo "Validating customs: $$domain..."; \
+		$(AJV) validate -s schemas/$$domain/fidex-$$domain.schema.json \
+			-d "examples/$$domain/*.json" -r "$(SCHEMAS_COMMON_GLOB)" $(AJV_FLAGS); \
+	done
+
 validate-negative: ## Negative tests — each _invalid example MUST fail validation (exit 1)
 	@echo "→ Running negative validation tests..."
 	@FAILED=0; \
-	for domain in invoice order retention customer-master catalog despatch-advice jmdn $(FINANCE_DOMAINS); do \
+	for domain in invoice order retention customer-master catalog despatch-advice jmdn $(FINANCE_DOMAINS) $(CUSTOMS_DOMAINS); do \
 		dir=examples/_invalid/$$domain; \
 		[ -d "$$dir" ] || continue; \
 		schema=schemas/$$domain/gs1-$$domain.schema.json; \
@@ -154,4 +162,4 @@ check-deps: ## Check that required tools are installed
 	@$(AJV) --version || echo "❌ ajv-cli not found. Run: make install"
 	@$(PRETTIER) --version || echo "❌ prettier not found. Run: make install"
 
-.PHONY: help install validate validate-customer validate-catalog validate-order validate-despatch validate-invoice validate-retention validate-jmdn validate-finance validate-one validate-negative validate-all lint format list-schemas list-examples check-deps
+.PHONY: help install validate validate-customer validate-catalog validate-order validate-despatch validate-invoice validate-retention validate-jmdn validate-finance validate-customs validate-one validate-negative validate-all lint format list-schemas list-examples check-deps
