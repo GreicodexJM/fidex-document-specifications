@@ -137,10 +137,16 @@
       "allOf": [
         {
           "if": {
-            "properties": { "format": { "enum": ["ISO_20022", "SWIFT_MT", "EDIFACT"] } },
+            "properties": {
+              "format": {
+                "enum": ["ISO_20022", "SWIFT_MT", "EDIFACT"]
+              }
+            },
             "required": ["format"]
           },
-          "then": { "required": ["format_version"] }
+          "then": {
+            "required": ["format_version"]
+          }
         }
       ],
       "unevaluatedProperties": false
@@ -205,6 +211,51 @@
               }
             ]
           ]
+        },
+        "lei": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/lei",
+          "description": "LEI of the party. / LEI del participante.",
+          "examples": ["529900EXAMPLE0000097"]
+        },
+        "bic": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/bic",
+          "description": "Business BIC of the party (AnyBIC). / BIC empresarial del participante (AnyBIC).",
+          "examples": ["EXAMVECA"]
+        },
+        "postal_address": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/postalAddress",
+          "description": "Postal address; some cross-border services require it structured. / Direccion postal; algunos servicios transfronterizos la exigen estructurada.",
+          "examples": [
+            {
+              "street_name": "Example Avenue",
+              "building_number": "100",
+              "town_name": "Miami",
+              "country": "US"
+            }
+          ]
+        },
+        "country_of_residence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Country of residence. / Pais de residencia.",
+          "examples": ["VE"],
+          "pattern": "^[A-Z]{2}$"
+        },
+        "other_identifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/organisationIdentifier"
+          },
+          "description": "Other organisation identifiers with their ISO 20022 scheme. / Otros identificadores de organizacion con su esquema ISO 20022.",
+          "examples": [
+            [
+              {
+                "id": "7591234500008",
+                "scheme_code": "GS1G"
+              }
+            ]
+          ],
+          "minItems": 1
         }
       },
       "unevaluatedProperties": false
@@ -227,20 +278,61 @@
           "pattern": "^[A-Z]{2}$"
         },
         "bic": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/bic",
           "description": "BIC syntax; directory membership is checked by the adapter. / Sintaxis BIC; el adaptador verifica el directorio.",
-          "examples": ["EXAMUS33"],
-          "pattern": "^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$"
+          "examples": ["EXAMUS33"]
         },
         "national_bank_code": {
           "type": "string",
           "minLength": 1,
           "description": "National clearing member code; preserve leading zeros. / Codigo bancario nacional; conservar ceros iniciales.",
           "examples": ["0102"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Institution name. / Nombre de la institucion.",
+          "examples": ["Banco Ejemplo, C.A."],
+          "maxLength": 140
+        },
+        "lei": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/lei",
+          "description": "LEI of the institution. / LEI de la institucion.",
+          "examples": ["529900EXAMPLE0000097"]
+        },
+        "clearing_system_code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ExternalClearingSystemIdentification1Code that qualifies national_bank_code, for example VE. / ExternalClearingSystemIdentification1Code que califica a national_bank_code, por ejemplo VE.",
+          "examples": ["VE"],
+          "pattern": "^[A-Z0-9]{1,5}$"
+        },
+        "clearing_system_proprietary": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Proprietary clearing system name that qualifies national_bank_code. / Nombre propietario del sistema de compensacion que califica a national_bank_code.",
+          "examples": ["CCE"]
+        },
+        "postal_address": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/postalAddress",
+          "description": "Institution address. / Direccion de la institucion.",
+          "examples": [
+            {
+              "street_name": "Example Avenue",
+              "building_number": "100",
+              "town_name": "Miami",
+              "country": "US"
+            }
+          ]
         }
       },
-      "unevaluatedProperties": false
+      "unevaluatedProperties": false,
+      "dependentRequired": {
+        "clearing_system_code": ["national_bank_code"],
+        "clearing_system_proprietary": ["national_bank_code"]
+      },
+      "not": {
+        "required": ["clearing_system_code", "clearing_system_proprietary"]
+      }
     },
     "accountIdentification": {
       "type": "object",
@@ -260,6 +352,16 @@
           "description": "Account number or scoped token, never a password. / Numero de cuenta o token de referencia, nunca una clave.",
           "examples": ["01020000000000000001"],
           "maxLength": 140
+        },
+        "scheme_code": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/externalCode",
+          "description": "ExternalAccountIdentification1Code for a non-IBAN identifier, for example BBAN. / ExternalAccountIdentification1Code para un identificador que no es IBAN, por ejemplo BBAN.",
+          "examples": ["BBAN"]
+        },
+        "issuer": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Issuer of the account identifier. / Emisor del identificador de cuenta.",
+          "examples": ["bank-example-ve"]
         }
       },
       "unevaluatedProperties": false,
@@ -295,6 +397,28 @@
               "value": {
                 "pattern": "^[0-9]{20}$"
               }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "IBAN"
+              }
+            },
+            "required": ["scheme"]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["scheme_code"]
+                },
+                {
+                  "required": ["issuer"]
+                }
+              ]
             }
           }
         }
@@ -348,6 +472,22 @@
               "value": "01020000000000000001"
             }
           ]
+        },
+        "type": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/codeOrProprietary",
+          "description": "Account type, ExternalCashAccountType1Code such as CACC or SVGS. / Tipo de cuenta, ExternalCashAccountType1Code como CACC o SVGS.",
+          "examples": [
+            {
+              "code": "CACC"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Account name given by the servicer. / Nombre de la cuenta asignado por el banco.",
+          "examples": ["Cuenta operativa"],
+          "maxLength": 70
         }
       },
       "unevaluatedProperties": false,
@@ -518,9 +658,9 @@
         "type": {
           "type": "string",
           "minLength": 1,
-          "description": "Balance category; booked and available balances are not additive. / Clase de saldo; saldos contables y disponibles no se suman.",
+          "description": "Balance category; booked and available balances are not additive. OTHER carries a source type through iso_type. / Clase de saldo; saldos contables y disponibles no se suman. OTHER transporta un tipo del origen mediante iso_type.",
           "examples": ["OPENING_BOOKED"],
-          "enum": ["OPENING_BOOKED", "CLOSING_BOOKED", "INTERIM_BOOKED", "AVAILABLE"]
+          "enum": ["OPENING_BOOKED", "CLOSING_BOOKED", "INTERIM_BOOKED", "AVAILABLE", "OTHER"]
         },
         "amount": {
           "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
@@ -543,9 +683,38 @@
           "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
           "description": "Balance observation instant. / Instante de observacion del saldo.",
           "examples": ["2026-10-01T10:00:00-04:00"]
+        },
+        "iso_type": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/codeOrProprietary",
+          "description": "Exact source balance type, ExternalBalanceType1Code such as OPBD, CLBD, CLAV, ITBD, ITAV, PRCD, FWAV or XPCD. / Tipo de saldo exacto del origen, ExternalBalanceType1Code como OPBD, CLBD, CLAV, ITBD, ITAV, PRCD, FWAV o XPCD.",
+          "examples": [
+            {
+              "code": "CLBD"
+            }
+          ]
+        },
+        "reported_date": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/date",
+          "description": "Balance date exactly as reported when the source gives a date without a time. / Fecha del saldo exactamente como se reporta cuando el origen da fecha sin hora.",
+          "examples": ["2026-12-17"]
         }
       },
-      "unevaluatedProperties": false
+      "unevaluatedProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "OTHER"
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["iso_type"]
+          }
+        }
+      ]
     },
     "reason": {
       "type": "object",
@@ -678,6 +847,1090 @@
                 "required": ["institution"]
               }
             ]
+          }
+        }
+      ]
+    },
+    "max35Text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO 20022 Max35Text: 1 to 35 characters. A longer value is rejected, never truncated. / Max35Text de ISO 20022: 1 a 35 caracteres. Un valor mas largo se rechaza, nunca se trunca.",
+      "examples": ["INSTR-20261217-001"],
+      "maxLength": 35
+    },
+    "uetr": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique end-to-end transaction reference: lowercase UUID version 4 (ISO 20022 UUIDv4Identifier). / Referencia unica de transaccion de extremo a extremo: UUID version 4 en minusculas (UUIDv4Identifier de ISO 20022).",
+      "examples": ["8a562c67-ca16-48ba-b074-65581be6f011"],
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+    },
+    "lei": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Legal Entity Identifier syntax (ISO 17442); check digits and registration are adapter checks. / Sintaxis del Identificador de Entidad Juridica (ISO 17442); el adaptador verifica digitos de control y registro.",
+      "examples": ["529900EXAMPLE0000097"],
+      "pattern": "^[A-Z0-9]{18}[0-9]{2}$"
+    },
+    "bic": {
+      "type": "string",
+      "minLength": 1,
+      "description": "BIC syntax (ISO 9362:2014, as in BICFIDec2014Identifier); directory membership is an adapter check. / Sintaxis BIC (ISO 9362:2014, como BICFIDec2014Identifier); el adaptador verifica el directorio.",
+      "examples": ["EXAMUS33"],
+      "pattern": "^[A-Z0-9]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$"
+    },
+    "externalCode": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Code from an ISO 20022 external code set (1 to 4 characters). Values are not enumerated here: the sets are republished quarterly and the adapter validates against a pinned publication. / Codigo de un juego de codigos externo de ISO 20022 (1 a 4 caracteres). Los valores no se enumeran aqui: los juegos se republican cada trimestre y el adaptador valida contra una publicacion fijada.",
+      "examples": ["SUPP"],
+      "pattern": "^[A-Z0-9]{1,4}$"
+    },
+    "codeOrProprietary": {
+      "type": "object",
+      "description": "ISO 20022 code-or-proprietary choice: exactly one of an external code or a proprietary value agreed with the bank. / Eleccion codigo-o-propietario de ISO 20022: exactamente uno entre un codigo externo o un valor propietario acordado con el banco.",
+      "properties": {
+        "code": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/externalCode",
+          "description": "External code. / Codigo externo.",
+          "examples": ["SUPP"]
+        },
+        "proprietary": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Proprietary value from the bank profile. / Valor propietario del perfil bancario.",
+          "examples": ["PAGO-PROVEEDOR"]
+        }
+      },
+      "unevaluatedProperties": false,
+      "oneOf": [
+        {
+          "required": ["code"]
+        },
+        {
+          "required": ["proprietary"]
+        }
+      ],
+      "examples": [
+        {
+          "code": "SUPP"
+        }
+      ]
+    },
+    "localInstrument": {
+      "type": "object",
+      "description": "Local instrument: an ISO 20022 external code (up to 35 characters) or a proprietary value; selects a clearing-specific product. / Instrumento local: un codigo externo de ISO 20022 (hasta 35 caracteres) o un valor propietario; selecciona un producto propio de la camara.",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "External local instrument code. / Codigo externo de instrumento local.",
+          "examples": ["INST"],
+          "maxLength": 35,
+          "pattern": "^[A-Z0-9]{1,35}$"
+        },
+        "proprietary": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Proprietary value from the bank profile. / Valor propietario del perfil bancario.",
+          "examples": ["CREDITO-INMEDIATO"]
+        }
+      },
+      "unevaluatedProperties": false,
+      "oneOf": [
+        {
+          "required": ["code"]
+        },
+        {
+          "required": ["proprietary"]
+        }
+      ],
+      "examples": [
+        {
+          "code": "INST"
+        }
+      ]
+    },
+    "postalAddress": {
+      "type": "object",
+      "description": "Structured postal address with ISO 20022 PostalAddress24 lengths. Prefer structured fields; address_lines exist for sources that only have free text. / Direccion postal estructurada con las longitudes de PostalAddress24 de ISO 20022. Prefiera los campos estructurados; address_lines existe para origenes que solo tienen texto libre.",
+      "properties": {
+        "department": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Department. / Departamento.",
+          "examples": ["Treasury"],
+          "maxLength": 70
+        },
+        "sub_department": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sub-department. / Subdepartamento.",
+          "examples": ["Payments"],
+          "maxLength": 70
+        },
+        "street_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Street name. / Nombre de la calle.",
+          "examples": ["Example Avenue"],
+          "maxLength": 70
+        },
+        "building_number": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Building number. / Numero del inmueble.",
+          "examples": ["100"],
+          "maxLength": 16
+        },
+        "building_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Building name. / Nombre del edificio.",
+          "examples": ["Torre Ejemplo"],
+          "maxLength": 35
+        },
+        "floor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Floor. / Piso.",
+          "examples": ["12"],
+          "maxLength": 70
+        },
+        "post_box": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Post office box. / Apartado postal.",
+          "examples": ["1234"],
+          "maxLength": 16
+        },
+        "room": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Room or office. / Oficina.",
+          "examples": ["12-B"],
+          "maxLength": 70
+        },
+        "post_code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Postal code. / Codigo postal.",
+          "examples": ["1060"],
+          "maxLength": 16
+        },
+        "town_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Town or city. / Ciudad.",
+          "examples": ["Caracas"],
+          "maxLength": 35
+        },
+        "town_location_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Location within the town. / Sector dentro de la ciudad.",
+          "examples": ["Chacao"],
+          "maxLength": 35
+        },
+        "district_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "District or municipality. / Municipio.",
+          "examples": ["Chacao"],
+          "maxLength": 35
+        },
+        "country_sub_division": {
+          "type": "string",
+          "minLength": 1,
+          "description": "State or province. / Estado o provincia.",
+          "examples": ["Miranda"],
+          "maxLength": 35
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ISO 3166-1 alpha-2 country. / Pais ISO 3166-1 alfa-2.",
+          "examples": ["VE"],
+          "pattern": "^[A-Z]{2}$"
+        },
+        "address_lines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 70
+          },
+          "description": "Free-text lines, at most 7 of 70 characters. / Lineas de texto libre, maximo 7 de 70 caracteres.",
+          "examples": [["Av. Ejemplo, Torre Ejemplo, piso 12"]],
+          "minItems": 1,
+          "maxItems": 7
+        }
+      },
+      "unevaluatedProperties": false,
+      "minProperties": 1,
+      "examples": [
+        {
+          "street_name": "Example Avenue",
+          "building_number": "100",
+          "town_name": "Miami",
+          "country": "US"
+        }
+      ]
+    },
+    "organisationIdentifier": {
+      "type": "object",
+      "description": "Additional organisation identifier (ISO 20022 GenericOrganisationIdentification1): value, scheme and issuer. / Identificador adicional de organizacion (GenericOrganisationIdentification1 de ISO 20022): valor, esquema y emisor.",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Identifier value. / Valor del identificador.",
+          "examples": ["J-12345678-9"]
+        },
+        "scheme_code": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/externalCode",
+          "description": "ExternalOrganisationIdentification1Code, for example TXID or GS1G. / ExternalOrganisationIdentification1Code, por ejemplo TXID o GS1G.",
+          "examples": ["TXID"]
+        },
+        "scheme_proprietary": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Proprietary scheme name. / Nombre propietario del esquema.",
+          "examples": ["RIF"]
+        },
+        "issuer": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Issuer of the identifier. / Emisor del identificador.",
+          "examples": ["SENIAT"]
+        }
+      },
+      "unevaluatedProperties": false,
+      "not": {
+        "required": ["scheme_code", "scheme_proprietary"]
+      },
+      "examples": [
+        {
+          "id": "J-12345678-9",
+          "scheme_code": "TXID",
+          "issuer": "SENIAT"
+        }
+      ]
+    },
+    "agent": {
+      "type": "object",
+      "description": "Financial institution as identified in a message, not resolved against the tenant registry (ISO 20022 FinancialInstitutionIdentification18). / Institucion financiera tal como la identifica un mensaje, sin resolver contra el registro del tenant (FinancialInstitutionIdentification18 de ISO 20022).",
+      "properties": {
+        "bic": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/bic",
+          "description": "BIC of the institution. / BIC de la institucion.",
+          "examples": ["EXAMUS33"]
+        },
+        "lei": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/lei",
+          "description": "LEI of the institution. / LEI de la institucion.",
+          "examples": ["529900EXAMPLE0000097"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Institution name. / Nombre de la institucion.",
+          "examples": ["Example Bank N.A."],
+          "maxLength": 140
+        },
+        "clearing_system_code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ExternalClearingSystemIdentification1Code, for example VE or USABA. / ExternalClearingSystemIdentification1Code, por ejemplo VE o USABA.",
+          "examples": ["VE"],
+          "pattern": "^[A-Z0-9]{1,5}$"
+        },
+        "clearing_system_proprietary": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Proprietary clearing system name. / Nombre propietario del sistema de compensacion.",
+          "examples": ["CCE"]
+        },
+        "member_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Member identifier in the clearing system; preserve leading zeros. / Identificador del miembro en el sistema de compensacion; conservar ceros iniciales.",
+          "examples": ["0105"]
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Country of the institution. / Pais de la institucion.",
+          "examples": ["VE"],
+          "pattern": "^[A-Z]{2}$"
+        },
+        "postal_address": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/postalAddress",
+          "description": "Institution address. / Direccion de la institucion.",
+          "examples": [
+            {
+              "street_name": "Example Avenue",
+              "building_number": "100",
+              "town_name": "Miami",
+              "country": "US"
+            }
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "minProperties": 1,
+      "dependentRequired": {
+        "clearing_system_code": ["member_id"],
+        "clearing_system_proprietary": ["member_id"]
+      },
+      "not": {
+        "required": ["clearing_system_code", "clearing_system_proprietary"]
+      },
+      "examples": [
+        {
+          "clearing_system_code": "VE",
+          "member_id": "0105"
+        }
+      ]
+    },
+    "reportedParty": {
+      "type": "object",
+      "description": "Party as reported by a bank message. party_id is present only when the adapter resolved it in the tenant master. / Participante tal como lo reporta un mensaje bancario. party_id solo aparece cuando el adaptador lo resolvio en el maestro del tenant.",
+      "properties": {
+        "party_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
+          "description": "Resolved tenant party, when known. / Participante del tenant resuelto, si se conoce.",
+          "examples": ["customer-example"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name as reported. / Nombre tal como se reporta.",
+          "examples": ["Cliente Ejemplo, C.A."],
+          "maxLength": 140
+        },
+        "postal_address": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/postalAddress",
+          "description": "Address as reported. / Direccion tal como se reporta.",
+          "examples": [
+            {
+              "street_name": "Example Avenue",
+              "building_number": "100",
+              "town_name": "Miami",
+              "country": "US"
+            }
+          ]
+        },
+        "lei": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/lei",
+          "description": "LEI. / LEI.",
+          "examples": ["529900EXAMPLE0000097"]
+        },
+        "bic": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/bic",
+          "description": "Business BIC of the party (AnyBIC). / BIC empresarial del participante (AnyBIC).",
+          "examples": ["EXAMVECA"]
+        },
+        "identifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/organisationIdentifier"
+          },
+          "description": "Other identifiers as reported. / Otros identificadores tal como se reportan.",
+          "examples": [
+            [
+              {
+                "id": "J-12345678-9",
+                "scheme_code": "TXID"
+              }
+            ]
+          ],
+          "minItems": 1
+        },
+        "country_of_residence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Country of residence. / Pais de residencia.",
+          "examples": ["VE"],
+          "pattern": "^[A-Z]{2}$"
+        }
+      },
+      "unevaluatedProperties": false,
+      "minProperties": 1,
+      "examples": [
+        {
+          "name": "Cliente Ejemplo, C.A."
+        }
+      ]
+    },
+    "paymentType": {
+      "type": "object",
+      "description": "ISO 20022 PaymentTypeInformation: how the bank must process the payment. / PaymentTypeInformation de ISO 20022: como debe procesar el banco el pago.",
+      "properties": {
+        "instruction_priority": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Instruction priority (Priority2Code). / Prioridad de la instruccion (Priority2Code).",
+          "examples": ["NORM"],
+          "enum": ["HIGH", "NORM"]
+        },
+        "service_level": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/codeOrProprietary",
+          "description": "Service level, ExternalServiceLevel1Code such as NURG or URGP. / Nivel de servicio, ExternalServiceLevel1Code como NURG o URGP.",
+          "examples": [
+            {
+              "code": "NURG"
+            }
+          ]
+        },
+        "local_instrument": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/localInstrument",
+          "description": "Local instrument. / Instrumento local.",
+          "examples": [
+            {
+              "code": "INST"
+            }
+          ]
+        },
+        "category_purpose": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/codeOrProprietary",
+          "description": "Category purpose, ExternalCategoryPurpose1Code such as SUPP, SALA, INTC or TREA. / Proposito de categoria, ExternalCategoryPurpose1Code como SUPP, SALA, INTC o TREA.",
+          "examples": [
+            {
+              "code": "SUPP"
+            }
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "minProperties": 1,
+      "examples": [
+        {
+          "service_level": {
+            "code": "NURG"
+          },
+          "category_purpose": {
+            "code": "SUPP"
+          }
+        }
+      ]
+    },
+    "chargeBearer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who bears the charges (ChargeBearerType1Code): DEBT debtor, CRED creditor, SHAR shared, SLEV as the service level defines. / Quien asume las comisiones (ChargeBearerType1Code): DEBT deudor, CRED acreedor, SHAR compartidas, SLEV segun el nivel de servicio.",
+      "examples": ["SHAR"],
+      "enum": ["DEBT", "CRED", "SHAR", "SLEV"]
+    },
+    "creditorReference": {
+      "type": "object",
+      "description": "Structured creditor reference (ISO 20022 CreditorReferenceInformation2). With type SCOR and issuer ISO the reference follows ISO 11649. / Referencia estructurada del acreedor (CreditorReferenceInformation2 de ISO 20022). Con tipo SCOR y emisor ISO la referencia sigue ISO 11649.",
+      "required": ["reference"],
+      "properties": {
+        "type_code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reference type (DocumentType3Code). / Tipo de referencia (DocumentType3Code).",
+          "examples": ["SCOR"],
+          "enum": ["RADM", "RPIN", "FXDR", "DISP", "PUOR", "SCOR"]
+        },
+        "issuer": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Issuer of the reference type. / Emisor del tipo de referencia.",
+          "examples": ["ISO"]
+        },
+        "reference": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Reference assigned by the creditor. / Referencia asignada por el acreedor.",
+          "examples": ["RF18539007547034"]
+        }
+      },
+      "unevaluatedProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type_code": {
+                "const": "SCOR"
+              },
+              "issuer": {
+                "const": "ISO"
+              }
+            },
+            "required": ["type_code", "issuer"]
+          },
+          "then": {
+            "properties": {
+              "reference": {
+                "pattern": "^RF[0-9]{2}[A-Z0-9]{1,21}$"
+              }
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "type_code": "SCOR",
+          "issuer": "ISO",
+          "reference": "RF18539007547034"
+        }
+      ]
+    },
+    "structuredRemittance": {
+      "type": "object",
+      "description": "Structured remittance information (ISO 20022 StructuredRemittanceInformation16): documents paid, amounts and creditor reference. / Informacion estructurada de remesa (StructuredRemittanceInformation16 de ISO 20022): documentos pagados, montos y referencia del acreedor.",
+      "properties": {
+        "referred_documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "One referred document. / Un documento referido.",
+            "required": ["number"],
+            "properties": {
+              "type_code": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Document type (DocumentType6Code): CINV invoice, CREN credit note, DEBN debit note. / Tipo de documento (DocumentType6Code): CINV factura, CREN nota de credito, DEBN nota de debito.",
+                "examples": ["CINV"],
+                "enum": [
+                  "MSIN",
+                  "CNFA",
+                  "DNFA",
+                  "CINV",
+                  "CREN",
+                  "DEBN",
+                  "HIRI",
+                  "SBIN",
+                  "CMCN",
+                  "SOAC",
+                  "DISP",
+                  "BOLD",
+                  "VCHR",
+                  "AROI",
+                  "TSUT",
+                  "PUOR"
+                ]
+              },
+              "type_proprietary": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+                "description": "Proprietary document type, for example a withholding voucher. / Tipo de documento propietario, por ejemplo un comprobante de retencion.",
+                "examples": ["RETENCION_IVA"]
+              },
+              "issuer": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+                "description": "Issuer of the document type. / Emisor del tipo de documento.",
+                "examples": ["SENIAT"]
+              },
+              "number": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+                "description": "Document number as printed. / Numero del documento tal como esta impreso.",
+                "examples": ["INV-2026-00145"]
+              },
+              "related_date": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/date",
+                "description": "Document date. / Fecha del documento.",
+                "examples": ["2026-11-20"]
+              }
+            },
+            "unevaluatedProperties": false,
+            "not": {
+              "required": ["type_code", "type_proprietary"]
+            },
+            "examples": [
+              {
+                "type_code": "CINV",
+                "number": "INV-2026-00145",
+                "related_date": "2026-11-20"
+              }
+            ]
+          },
+          "description": "Documents this payment refers to. / Documentos a los que se refiere este pago.",
+          "examples": [
+            [
+              {
+                "type_code": "CINV",
+                "number": "INV-2026-00145"
+              }
+            ]
+          ],
+          "minItems": 1
+        },
+        "amounts": {
+          "type": "object",
+          "description": "Amounts of the referred documents. / Montos de los documentos referidos.",
+          "properties": {
+            "due_payable": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+              "description": "Amount due. / Monto adeudado.",
+              "examples": [
+                {
+                  "value": "1500.00",
+                  "currency": "USD"
+                }
+              ]
+            },
+            "credit_note": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+              "description": "Credit note amount deducted. / Monto de nota de credito deducido.",
+              "examples": [
+                {
+                  "value": "0.00",
+                  "currency": "USD"
+                }
+              ]
+            },
+            "remitted": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+              "description": "Amount paid for these documents. / Monto pagado por estos documentos.",
+              "examples": [
+                {
+                  "value": "1500.00",
+                  "currency": "USD"
+                }
+              ]
+            }
+          },
+          "unevaluatedProperties": false,
+          "minProperties": 1,
+          "examples": [
+            {
+              "due_payable": {
+                "value": "1500.00",
+                "currency": "USD"
+              },
+              "remitted": {
+                "value": "1500.00",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "creditor_reference": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/creditorReference",
+          "description": "Creditor reference. / Referencia del acreedor.",
+          "examples": [
+            {
+              "type_code": "SCOR",
+              "issuer": "ISO",
+              "reference": "RF18539007547034"
+            }
+          ]
+        },
+        "additional_information": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "description": "Additional remittance text, at most 3 lines of 140 characters. / Texto adicional de remesa, maximo 3 lineas de 140 caracteres.",
+          "examples": [["Partial payment agreed on 2026-12-01"]],
+          "minItems": 1,
+          "maxItems": 3
+        }
+      },
+      "unevaluatedProperties": false,
+      "minProperties": 1,
+      "examples": [
+        {
+          "referred_documents": [
+            {
+              "type_code": "CINV",
+              "number": "INV-2026-00145"
+            }
+          ]
+        }
+      ]
+    },
+    "bankTransactionCode": {
+      "type": "object",
+      "description": "Bank transaction code (ISO 20022 BankTransactionCodeStructure4): the domain/family/sub-family triple, a proprietary bank code, or both. / Codigo de transaccion bancaria (BankTransactionCodeStructure4 de ISO 20022): la terna dominio/familia/subfamilia, un codigo propietario del banco, o ambos.",
+      "properties": {
+        "domain": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/externalCode",
+          "description": "Domain, for example PMNT. / Dominio, por ejemplo PMNT.",
+          "examples": ["PMNT"]
+        },
+        "family": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/externalCode",
+          "description": "Family, for example ICDT or RCDT. / Familia, por ejemplo ICDT o RCDT.",
+          "examples": ["ICDT"]
+        },
+        "sub_family": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/externalCode",
+          "description": "Sub-family, for example DMCT. / Subfamilia, por ejemplo DMCT.",
+          "examples": ["DMCT"]
+        },
+        "proprietary": {
+          "type": "object",
+          "description": "Bank's own transaction code. / Codigo de transaccion propio del banco.",
+          "required": ["code"],
+          "properties": {
+            "code": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+              "description": "Proprietary code. / Codigo propietario.",
+              "examples": ["COMISION-TRF"]
+            },
+            "issuer": {
+              "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+              "description": "Issuer of the code. / Emisor del codigo.",
+              "examples": ["bank-example-ve"]
+            }
+          },
+          "unevaluatedProperties": false,
+          "examples": [
+            {
+              "code": "COMISION-TRF",
+              "issuer": "bank-example-ve"
+            }
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "anyOf": [
+        {
+          "required": ["domain"]
+        },
+        {
+          "required": ["proprietary"]
+        }
+      ],
+      "dependentRequired": {
+        "domain": ["family", "sub_family"],
+        "family": ["domain", "sub_family"],
+        "sub_family": ["domain", "family"]
+      },
+      "examples": [
+        {
+          "domain": "PMNT",
+          "family": "ICDT",
+          "sub_family": "DMCT"
+        }
+      ]
+    },
+    "transactionReferences": {
+      "type": "object",
+      "description": "References of one transaction (ISO 20022 TransactionReferences6). / Referencias de una transaccion (TransactionReferences6 de ISO 20022).",
+      "properties": {
+        "message_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Identifier of the original message. / Identificador del mensaje original.",
+          "examples": ["PAYRUN-ISO-001"]
+        },
+        "account_servicer_reference": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Reference assigned by the account servicer. / Referencia asignada por el banco de la cuenta.",
+          "examples": ["BANK-ISO-001"]
+        },
+        "payment_information_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Payment information block identifier. / Identificador del bloque de informacion de pago.",
+          "examples": ["PAYRUN-ISO-001-USD"]
+        },
+        "instruction_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Instruction identifier. / Identificador de la instruccion.",
+          "examples": ["INSTR-ISO-001"]
+        },
+        "end_to_end_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "End-to-end identifier. / Identificador de extremo a extremo.",
+          "examples": ["E2E-ISO-001"]
+        },
+        "uetr": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/uetr",
+          "description": "UETR. / UETR.",
+          "examples": ["8a562c67-ca16-48ba-b074-65581be6f011"]
+        },
+        "transaction_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Transaction identifier assigned by the first instructing agent. / Identificador de transaccion asignado por el primer agente instructor.",
+          "examples": ["TX-20261217-0001"]
+        },
+        "mandate_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Mandate identifier. / Identificador del mandato.",
+          "examples": ["MANDATE-001"]
+        },
+        "cheque_number": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Cheque number. / Numero de cheque.",
+          "examples": ["00012345"]
+        },
+        "clearing_system_reference": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Reference assigned by the clearing system. / Referencia asignada por el sistema de compensacion.",
+          "examples": ["CCE-20261217-000123"]
+        }
+      },
+      "unevaluatedProperties": false,
+      "minProperties": 1,
+      "examples": [
+        {
+          "end_to_end_id": "E2E-ISO-001",
+          "account_servicer_reference": "BANK-ISO-001"
+        }
+      ]
+    },
+    "charge": {
+      "type": "object",
+      "description": "One charge record (ISO 20022 ChargesRecord3). / Un registro de comision (ChargesRecord3 de ISO 20022).",
+      "required": ["amount"],
+      "properties": {
+        "amount": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+          "description": "Charge amount. / Monto de la comision.",
+          "examples": [
+            {
+              "value": "150.00",
+              "currency": "VES"
+            }
+          ]
+        },
+        "direction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Direction of the charge from the account owner's perspective. / Sentido de la comision desde la perspectiva del titular.",
+          "examples": ["DEBIT"],
+          "enum": ["CREDIT", "DEBIT"]
+        },
+        "included": {
+          "type": "boolean",
+          "description": "True when the charge is already included in the entry amount. / Verdadero cuando la comision ya esta incluida en el monto del movimiento.",
+          "examples": [false]
+        },
+        "type": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/codeOrProprietary",
+          "description": "Charge type, ExternalChargeType1Code or proprietary. / Tipo de comision, ExternalChargeType1Code o propietario.",
+          "examples": [
+            {
+              "code": "COMM"
+            }
+          ]
+        },
+        "bearer": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/chargeBearer",
+          "description": "Charge bearer. / Quien asume la comision.",
+          "examples": ["DEBT"]
+        }
+      },
+      "unevaluatedProperties": false,
+      "examples": [
+        {
+          "amount": {
+            "value": "150.00",
+            "currency": "VES"
+          },
+          "direction": "DEBIT",
+          "included": false
+        }
+      ]
+    },
+    "statusReason": {
+      "type": "object",
+      "description": "Reason reported with a status or a return (ISO 20022 StatusReasonInformation12 / PaymentReturnReason5). / Motivo reportado con un estado o una devolucion (StatusReasonInformation12 / PaymentReturnReason5 de ISO 20022).",
+      "properties": {
+        "code": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/externalCode",
+          "description": "ExternalStatusReason1Code or ExternalReturnReason1Code, for example AC01. / ExternalStatusReason1Code o ExternalReturnReason1Code, por ejemplo AC01.",
+          "examples": ["AC01"]
+        },
+        "proprietary": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Proprietary reason. / Motivo propietario.",
+          "examples": ["CUENTA-INVALIDA"]
+        },
+        "additional_information": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 105
+          },
+          "description": "Additional text, 105 characters per line. / Texto adicional, 105 caracteres por linea.",
+          "examples": [["Account number not valid for the creditor agent"]],
+          "minItems": 1
+        }
+      },
+      "unevaluatedProperties": false,
+      "minProperties": 1,
+      "not": {
+        "required": ["code", "proprietary"]
+      },
+      "examples": [
+        {
+          "code": "AC01"
+        }
+      ]
+    },
+    "entryTransaction": {
+      "type": "object",
+      "description": "One underlying transaction of a bank entry (ISO 20022 EntryTransaction10). Never add it to accounting totals together with its entry. / Una transaccion subyacente de un movimiento bancario (EntryTransaction10 de ISO 20022). Nunca se suma a los totales contables junto con su movimiento.",
+      "properties": {
+        "references": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/transactionReferences",
+          "description": "Transaction references. / Referencias de la transaccion.",
+          "examples": [
+            {
+              "end_to_end_id": "E2E-ISO-001"
+            }
+          ]
+        },
+        "amount": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/positiveMoney",
+          "description": "Transaction amount in the account currency. / Monto de la transaccion en la moneda de la cuenta.",
+          "examples": [
+            {
+              "value": "60000.00",
+              "currency": "VES"
+            }
+          ]
+        },
+        "direction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Direction; defaults to the entry direction when absent. / Sentido; por defecto el del movimiento cuando falta.",
+          "examples": ["DEBIT"],
+          "enum": ["CREDIT", "DEBIT"]
+        },
+        "instructed_amount": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/positiveMoney",
+          "description": "Amount originally instructed, possibly in another currency. / Monto instruido originalmente, posiblemente en otra moneda.",
+          "examples": [
+            {
+              "value": "1500.00",
+              "currency": "USD"
+            }
+          ]
+        },
+        "bank_transaction_code": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/bankTransactionCode",
+          "description": "Bank transaction code of the transaction. / Codigo de transaccion bancaria de la transaccion.",
+          "examples": [
+            {
+              "domain": "PMNT",
+              "family": "ICDT",
+              "sub_family": "DMCT"
+            }
+          ]
+        },
+        "charges": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/charge"
+          },
+          "description": "Charges of the transaction. / Comisiones de la transaccion.",
+          "examples": [
+            [
+              {
+                "amount": {
+                  "value": "150.00",
+                  "currency": "VES"
+                }
+              }
+            ]
+          ],
+          "minItems": 1
+        },
+        "counterparty": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/reportedParty",
+          "description": "The other party: creditor of a debit, debtor of a credit. / La contraparte: acreedor de un debito, deudor de un credito.",
+          "examples": [
+            {
+              "name": "Proveedor Ejemplo, C.A."
+            }
+          ]
+        },
+        "counterparty_account": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/accountIdentification",
+          "description": "Counterparty account as reported. / Cuenta de la contraparte tal como se reporta.",
+          "examples": [
+            {
+              "scheme": "VE_ACCOUNT",
+              "value": "01050000000000000002"
+            }
+          ]
+        },
+        "counterparty_agent": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/agent",
+          "description": "Counterparty's bank as reported. / Banco de la contraparte tal como se reporta.",
+          "examples": [
+            {
+              "clearing_system_code": "VE",
+              "member_id": "0105"
+            }
+          ]
+        },
+        "ultimate_counterparty": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/reportedParty",
+          "description": "Ultimate creditor or debtor when different. / Acreedor o deudor final cuando es distinto.",
+          "examples": [
+            {
+              "name": "Filial Ejemplo, C.A."
+            }
+          ]
+        },
+        "purpose": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/codeOrProprietary",
+          "description": "Purpose, ExternalPurpose1Code or proprietary. / Proposito, ExternalPurpose1Code o propietario.",
+          "examples": [
+            {
+              "code": "SUPP"
+            }
+          ]
+        },
+        "remittance_unstructured": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "description": "Unstructured remittance lines of 140 characters. / Lineas de remesa no estructurada de 140 caracteres.",
+          "examples": [["INV-2026-00145"]],
+          "minItems": 1
+        },
+        "remittance_structured": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/structuredRemittance"
+          },
+          "description": "Structured remittance. / Remesa estructurada.",
+          "examples": [
+            [
+              {
+                "referred_documents": [
+                  {
+                    "type_code": "CINV",
+                    "number": "INV-2026-00145"
+                  }
+                ]
+              }
+            ]
+          ],
+          "minItems": 1
+        },
+        "return_reason": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/statusReason",
+          "description": "Return reason when the transaction is a return. / Motivo de devolucion cuando la transaccion es una devolucion.",
+          "examples": [
+            {
+              "code": "AC04"
+            }
+          ]
+        },
+        "additional_information": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Additional transaction information. / Informacion adicional de la transaccion.",
+          "examples": ["Pago a proveedor"],
+          "maxLength": 500
+        }
+      },
+      "unevaluatedProperties": false,
+      "minProperties": 1,
+      "examples": [
+        {
+          "references": {
+            "end_to_end_id": "E2E-ISO-001"
+          },
+          "amount": {
+            "value": "60000.00",
+            "currency": "VES"
           }
         }
       ]

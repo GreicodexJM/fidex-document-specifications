@@ -83,7 +83,9 @@ time live in `payload.document_info`.
 Finance uses exact decimal strings and native currencies. Its draft schema IDs are
 `https://schemas.fidex.io/v1/{domain}/schema`; see the
 [finance catalogue and rules](14-finance-profile.md). Bank acceptance, settlement and
-ERP posting are distinct from J-MDN delivery.
+ERP posting are distinct from J-MDN delivery. Optional ISO 20022 fields (UETR, LEI,
+service level, charge bearer, structured remittance, bank transaction codes, ISO status
+codes) and their element paths are in the [ISO 20022 alignment](17-iso20022-alignment.md).
 
 ---
 
@@ -181,3 +183,5 @@ execution prerequisite; see the finance profile for its separate lifecycle.
 | 12 | [JSONata Maps](12-jsonata-maps.md) | [Mapas JSONata](es/12-mapas-jsonata.md) |
 | 14 | [Finance Profile](14-finance-profile.md) | [Perfil Financiero](es/14-perfil-financiero.md) |
 | 15 | [Finance Interoperability](15-finance-interoperability.md) | [Interoperabilidad Financiera](es/15-interoperabilidad-financiera.md) |
+| 16 | [Foreign Trade and Customs](16-foreign-trade-customs.md) | [Comercio Exterior y Aduanas](es/16-comercio-exterior-aduanas.md) |
+| 17 | [ISO 20022 Alignment](17-iso20022-alignment.md) | [Alineación con ISO 20022](es/17-alineacion-iso20022.md) |

@@ -256,6 +256,107 @@
                 "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
                 "description": "Original entry when the source identifies the reversal link. / Movimiento original cuando el origen identifica el vinculo del reverso.",
                 "examples": ["ENTRY-000"]
+              },
+              "entry_reference": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+                "description": "Entry reference within the report (NtryRef). / Referencia del movimiento dentro del reporte (NtryRef).",
+                "examples": ["1"]
+              },
+              "booked_at": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+                "description": "Booking instant when the source reports a time; booking_date stays the accounting date. / Instante de contabilizacion cuando el origen reporta hora; booking_date sigue siendo la fecha contable.",
+                "examples": ["2026-12-17T09:16:02-04:00"]
+              },
+              "bank_transaction_code": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/bankTransactionCode",
+                "description": "Bank transaction code of the entry. / Codigo de transaccion bancaria del movimiento.",
+                "examples": [
+                  {
+                    "domain": "PMNT",
+                    "family": "ICDT",
+                    "sub_family": "DMCT"
+                  }
+                ]
+              },
+              "charges": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/charge"
+                },
+                "description": "Charges reported with the entry. / Comisiones reportadas con el movimiento.",
+                "examples": [
+                  [
+                    {
+                      "amount": {
+                        "value": "150.00",
+                        "currency": "VES"
+                      },
+                      "included": false
+                    }
+                  ]
+                ],
+                "minItems": 1
+              },
+              "batch": {
+                "type": "object",
+                "description": "Batch behind a single entry (ISO 20022 BatchInformation2). / Lote detras de un unico movimiento (BatchInformation2 de ISO 20022).",
+                "properties": {
+                  "message_id": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+                    "description": "Original message identifier. / Identificador del mensaje original.",
+                    "examples": ["PAYRUN-VES-014"]
+                  },
+                  "payment_information_id": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+                    "description": "Original payment information identifier. / Identificador original del bloque de informacion de pago.",
+                    "examples": ["PAYRUN-VES-014"]
+                  },
+                  "number_of_transactions": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Number of transactions in the batch. / Numero de transacciones del lote.",
+                    "examples": [2]
+                  },
+                  "total_amount": {
+                    "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/money",
+                    "description": "Total amount of the batch. / Monto total del lote.",
+                    "examples": [
+                      {
+                        "value": "90000.00",
+                        "currency": "VES"
+                      }
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false,
+                "minProperties": 1,
+                "examples": [
+                  {
+                    "payment_information_id": "PAYRUN-VES-014",
+                    "number_of_transactions": 2
+                  }
+                ]
+              },
+              "transactions": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/entryTransaction"
+                },
+                "description": "Underlying transactions of the entry (NtryDtls/TxDtls). Count the entry or its transactions, never both. / Transacciones subyacentes del movimiento (NtryDtls/TxDtls). Se cuenta el movimiento o sus transacciones, nunca ambos.",
+                "examples": [
+                  [
+                    {
+                      "references": {
+                        "end_to_end_id": "E2E-ISO-001"
+                      },
+                      "amount": {
+                        "value": "60000.00",
+                        "currency": "VES"
+                      }
+                    }
+                  ]
+                ],
+                "minItems": 1
               }
             },
             "unevaluatedProperties": false,
@@ -308,6 +409,32 @@
                 "description": "Pago INV-2026-00145"
               }
             ]
+          ]
+        },
+        "sequence": {
+          "type": "object",
+          "description": "Statement sequence numbers assigned by the bank; gaps reveal a missing statement. / Numeros de secuencia del estado asignados por el banco; un salto revela un estado faltante.",
+          "properties": {
+            "electronic": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Electronic sequence number (ElctrncSeqNb). / Numero de secuencia electronico (ElctrncSeqNb).",
+              "examples": [245]
+            },
+            "legal": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Legal sequence number (LglSeqNb). / Numero de secuencia legal (LglSeqNb).",
+              "examples": [245]
+            }
+          },
+          "unevaluatedProperties": false,
+          "minProperties": 1,
+          "examples": [
+            {
+              "electronic": 245,
+              "legal": 245
+            }
           ]
         }
       },

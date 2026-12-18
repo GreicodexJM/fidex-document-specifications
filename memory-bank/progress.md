@@ -2,6 +2,16 @@
 
 ## What Works ✅
 
+### ISO 20022 Alignment (Unreleased)
+- [x] Optional ISO 20022 fields on common finance types, payment instruction, payment status and account report
+- [x] Element-level mapping to `pain.001.001.09`, `pain.002.001.10`, `camt.052/053/054.001.08` (EN/ES)
+- [x] Rules I01-I15 documented; default ISO status interpretation table
+- [x] 5 positive examples + 13 rejection fixtures; totals 48 valid + 61 rejected; `make lint` passes
+- [ ] ISO 20022 XML produced from these documents and validated against the XSDs
+- [ ] Review against one bank's corporate implementation guide
+- [ ] Translator and I01-I15 validator (connector repository)
+- [ ] Cancellation, statement request, direct debit, FX, fee reports, account management
+
 ### Foreign Trade and Customs Draft (Unreleased)
 - [x] Despatch advice: several packages with SSCC, per-line package allocations
 - [x] Optional foreign-trade extension on despatch advice and invoice

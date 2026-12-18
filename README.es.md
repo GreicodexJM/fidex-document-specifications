@@ -35,6 +35,9 @@ El repositorio también define documentos financieros para empresas de todos los
 tamaños, con conceptos ISO 20022, SWIFT, GS1 y UN/EDIFACT en el sobre JSON FideX existente.
 Consultar la [especificación financiera](docs/es/14-perfil-financiero.md) y los
 [mapeos, requisitos de conectores y hoja de ruta](docs/es/15-interoperabilidad-financiera.md).
+Para tesorería banco-empresa, la [alineación con ISO 20022](docs/es/17-alineacion-iso20022.md)
+relaciona campo por campo las instrucciones de pago, los estados de pago y los reportes
+de cuenta con `pain.001`, `pain.002` y `camt.052/053/054`.
 Son contratos propuestos, no conexiones bancarias operativas ni certificación de estándares.
 
 | Documento | `document_type` | Esquema |

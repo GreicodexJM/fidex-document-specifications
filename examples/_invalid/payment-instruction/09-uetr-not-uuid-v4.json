@@ -1,0 +1,175 @@
+{
+  "kontext_routing": {
+    "tenant_id": "company-example",
+    "receiver_id": "bank-adapter-example",
+    "document_type": "FIDEX_PAYMENT_INSTRUCTION_JSON",
+    "correlation_id": "FIN-ISO-20261217"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "PAYRUN-ISO-001",
+      "created_at": "2026-12-16T15:30:00-04:00"
+    },
+    "idempotency_key": "payment-run-iso-001",
+    "debtor_account_id": "acct-us-operating",
+    "requested_execution_date": "2026-12-17",
+    "initiating_party": {
+      "party_id": "company-example",
+      "details": {
+        "name": "Empresa Ejemplo, C.A.",
+        "rif": "J-12345678-9"
+      },
+      "lei": "529900EXAMPLE0000097",
+      "postal_address": {
+        "street_name": "Avenida Ejemplo",
+        "building_name": "Torre Ejemplo",
+        "floor": "12",
+        "post_code": "1060",
+        "town_name": "Caracas",
+        "country_sub_division": "Miranda",
+        "country": "VE"
+      },
+      "other_identifiers": [
+        {
+          "id": "J-12345678-9",
+          "scheme_code": "TXID",
+          "issuer": "SENIAT"
+        }
+      ]
+    },
+    "payment_information_id": "PAYRUN-ISO-001-USD",
+    "batch_booking": false,
+    "payment_type": {
+      "instruction_priority": "NORM",
+      "service_level": {
+        "code": "NURG"
+      },
+      "category_purpose": {
+        "code": "SUPP"
+      }
+    },
+    "charge_bearer": "SHAR",
+    "ultimate_debtor": {
+      "party_id": "subsidiary-example",
+      "details": {
+        "name": "Filial Ejemplo, C.A.",
+        "rif": "J-87654321-0"
+      }
+    },
+    "payments": [
+      {
+        "payment_id": "PAY-ISO-001",
+        "instruction_id": "INSTR-ISO-001",
+        "end_to_end_id": "E2E-ISO-001",
+        "uetr": "8A562C67-CA16-18BA-B074-65581BE6F011",
+        "creditor": {
+          "party_id": "supplier-us",
+          "details": {
+            "name": "Example Supplier Inc."
+          },
+          "postal_address": {
+            "street_name": "Example Avenue",
+            "building_number": "100",
+            "post_code": "33101",
+            "town_name": "Miami",
+            "country_sub_division": "FL",
+            "country": "US"
+          },
+          "tax_identifiers": [
+            {
+              "country": "US",
+              "scheme": "EIN",
+              "value": "00-0000000"
+            }
+          ]
+        },
+        "destination": {
+          "institution": {
+            "institution_id": "bank-example-us",
+            "country": "US",
+            "bic": "EXAMUS33",
+            "name": "Example Bank N.A."
+          },
+          "account": {
+            "scheme": "LOCAL",
+            "value": "000012345678",
+            "scheme_code": "BBAN"
+          }
+        },
+        "amount": {
+          "value": "1500.00",
+          "currency": "USD"
+        },
+        "method": "CREDIT_TRANSFER",
+        "purpose_code": "SUPP",
+        "remittance_structured": [
+          {
+            "referred_documents": [
+              {
+                "type_code": "CINV",
+                "number": "INV-2026-00145",
+                "related_date": "2026-11-20"
+              }
+            ],
+            "amounts": {
+              "due_payable": {
+                "value": "1500.00",
+                "currency": "USD"
+              },
+              "remitted": {
+                "value": "1500.00",
+                "currency": "USD"
+              }
+            },
+            "creditor_reference": {
+              "type_code": "SCOR",
+              "issuer": "ISO",
+              "reference": "RF18539007547034"
+            }
+          }
+        ]
+      },
+      {
+        "payment_id": "PAY-ISO-002",
+        "instruction_id": "INSTR-ISO-002",
+        "end_to_end_id": "E2E-ISO-002",
+        "uetr": "3f2b9c1e-7d4a-4c6b-9e21-5a8d0f3c7b12",
+        "creditor": {
+          "party_id": "supplier-de",
+          "details": {
+            "name": "Beispiel Lieferant GmbH"
+          },
+          "postal_address": {
+            "street_name": "Beispielstrasse",
+            "building_number": "7",
+            "post_code": "60311",
+            "town_name": "Frankfurt am Main",
+            "country": "DE"
+          }
+        },
+        "destination": {
+          "institution": {
+            "institution_id": "bank-example-de",
+            "country": "DE",
+            "bic": "EXAMDEFF"
+          },
+          "account": {
+            "scheme": "IBAN",
+            "value": "DE89370400440532013000"
+          }
+        },
+        "amount": {
+          "value": "820.50",
+          "currency": "USD"
+        },
+        "method": "CREDIT_TRANSFER",
+        "intermediary_agent": {
+          "bic": "EXAMUS3N"
+        },
+        "purpose_code": "SUPP",
+        "remittance": "INV-2026-00146"
+      }
+    ]
+  }
+}

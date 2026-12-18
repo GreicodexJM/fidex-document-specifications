@@ -41,11 +41,16 @@ idempotency and bank evidence require the behavioral acceptance cases F01-F14 in
 |---|---|
 | `bank-account/01-invalid-ve-account.json` | VE_ACCOUNT must contain 20 digits |
 | `bank-account/02-credentials-not-allowed.json` | Account object rejects a password field |
+| `bank-account/03-bad-lei.json` | LEI must be 18 alphanumerics followed by 2 digits |
+| `bank-account/04-clearing-system-without-member.json` | A clearing system code requires the national bank code it qualifies |
 | `account-report/01-statement-without-closing.json` | Statement requires a closing booked balance |
 | `account-report/02-booked-without-booking-date.json` | BOOKED entry requires booking_date |
 | `account-report/03-negative-amount.json` | Money magnitude must be unsigned |
 | `account-report/04-pending-in-statement.json` | Statement cannot contain pending entries |
 | `account-report/05-standard-without-version.json` | Standards provenance requires exact format_version |
+| `account-report/06-transaction-code-without-family.json` | Bank transaction code domain requires family and sub-family |
+| `account-report/07-other-balance-without-iso-type.json` | Balance type OTHER requires the source iso_type |
+| `account-report/08-empty-transaction-detail.json` | A transaction detail of an entry cannot be empty |
 | `payment-instruction/01-numeric-money.json` | Money value must be a decimal string |
 | `payment-instruction/02-zero-payment.json` | Payment amount must be positive |
 | `payment-instruction/03-no-idempotency-key.json` | Instruction requires idempotency_key |
@@ -54,10 +59,18 @@ idempotency and bank evidence require the behavioral acceptance cases F01-F14 in
 | `payment-instruction/06-ambiguous-destination.json` | Destination must select exactly one addressing mode |
 | `payment-instruction/07-wrong-routing-type.json` | Envelope type must match the selected domain schema |
 | `payment-instruction/08-unknown-nested-field.json` | Payment item rejects undeclared nested fields |
+| `payment-instruction/09-uetr-not-uuid-v4.json` | UETR must be a lowercase UUID version 4 |
+| `payment-instruction/10-purpose-text-and-code.json` | Free-text purpose and purpose_code exclude each other |
+| `payment-instruction/11-payment-type-at-both-levels.json` | payment_type is set on the instruction or on its payments, never both |
+| `payment-instruction/12-unknown-charge-bearer.json` | charge_bearer must be DEBT, CRED, SHAR or SLEV |
+| `payment-instruction/13-instruction-id-too-long.json` | instruction_id cannot exceed 35 characters |
+| `payment-instruction/14-iso-creditor-reference-not-rf.json` | A SCOR reference issued by ISO must have the ISO 11649 RF layout |
 | `payment-status/01-settled-without-bank-reference.json` | SETTLED requires bank reference |
 | `payment-status/02-rejection-without-reason.json` | REJECTED requires a reason |
 | `payment-status/03-return-without-original.json` | RETURNED requires original bank reference |
 | `payment-status/04-rejected-with-settlement.json` | Non-SETTLED event cannot assert settled_amount |
+| `payment-status/05-iso-status-not-a-code.json` | iso_status must have the shape of an ISO 20022 external code |
+| `payment-status/06-reason-code-and-proprietary.json` | An ISO status reason carries a code or a proprietary value, not both |
 | `collection-request/01-no-document-reference.json` | Collection requires business document references |
 | `collection-request/02-insecure-payment-url.json` | Payment URL must use HTTPS |
 | `remittance-advice/01-fx-without-source-amount.json` | Exchange rate requires document_amount |
@@ -113,10 +126,10 @@ Example output excerpt:
 | `invoice` | 4 | 2 | if/then + minLength |
 | `retention` | 2 | 1 | pattern (period) |
 | `jmdn` | 2 | 1 | if/then/else |
-| `bank-account` | 2 | 2 | account syntax and closed account object |
-| `account-report` | 3 | 5 | balances, booking, amount, report type and source version |
-| `payment-instruction` | 4 | 8 | exact money, idempotency presence, destinations, batches and closed objects |
-| `payment-status` | 4 | 4 | settlement, rejection and return evidence fields |
+| `bank-account` | 3 | 4 | account syntax, closed account object, LEI and clearing-system pairing |
+| `account-report` | 4 | 8 | balances, booking, amount, report type, source version, transaction codes and entry details |
+| `payment-instruction` | 6 | 14 | exact money, idempotency presence, destinations, batches, closed objects and ISO 20022 fields |
+| `payment-status` | 5 | 6 | settlement, rejection and return evidence fields, ISO status codes and reasons |
 | `collection-request` | 1 | 2 | document references and HTTPS |
 | `remittance-advice` | 2 | 2 | allocations and paired FX fields |
 | `reconciliation` | 2 | 3 | residual, posting reference and match state |

@@ -2,7 +2,8 @@
 
 Status: **Draft, Unreleased**. Reviewed on 2026-10-01. Repository release remains
 v1.8.0. [Español](es/14-perfil-financiero.md) ·
-[Standards, connectors and roadmap](15-finance-interoperability.md).
+[Standards, connectors and roadmap](15-finance-interoperability.md) ·
+[ISO 20022 alignment](17-iso20022-alignment.md).
 
 ## Purpose and Boundaries
 
@@ -282,3 +283,10 @@ onboarding. Closed schemas reject unknown properties; do not silently discard th
 New required fields or changed monetary semantics require a new finance profile with
 versioned schemas, migration examples and bilateral capability negotiation. The draft
 must not be called production-ready until the relevant adapter acceptance cases pass.
+
+The [ISO 20022 alignment](17-iso20022-alignment.md) of 2026-12-16 followed this rule:
+it added only optional fields to the common finance types, the payment instruction,
+the payment status and the account report, so the profile version stays 1.0. Its one
+change to an existing constraint widens the BIC pattern to ISO 9362:2014. Rules
+I01-I15 of that chapter apply in addition to F01-F14 whenever a document is converted
+to or from an ISO 20022 message.

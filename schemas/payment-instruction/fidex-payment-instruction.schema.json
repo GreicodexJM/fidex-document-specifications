@@ -140,7 +140,7 @@
               "purpose": {
                 "type": "string",
                 "minLength": 1,
-                "description": "Optional bank-profile purpose code. / Codigo de proposito opcional del perfil bancario.",
+                "description": "Optional bank-profile purpose in free text (Purp/Prtry, at most 35 characters when sent to an ISO 20022 channel). / Proposito opcional del perfil bancario en texto libre (Purp/Prtry, maximo 35 caracteres al enviarse por un canal ISO 20022).",
                 "examples": ["SUPPLIER_PAYMENT"]
               },
               "remittance": {
@@ -149,6 +149,78 @@
                 "description": "Short remittance text; detailed allocations travel in remittance advice. / Texto breve; aplicaciones detalladas viajan en el aviso de pago.",
                 "examples": ["INV-2026-00145"],
                 "maxLength": 140
+              },
+              "instruction_id": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+                "description": "Instruction identifier between the initiating party and its bank (InstrId); payment_id when absent. / Identificador de la instruccion entre el iniciador y su banco (InstrId); payment_id cuando falta.",
+                "examples": ["INSTR-ISO-001"]
+              },
+              "uetr": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/uetr",
+                "description": "UETR assigned by the originator. / UETR asignado por el originador.",
+                "examples": ["8a562c67-ca16-48ba-b074-65581be6f011"]
+              },
+              "payment_type": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/paymentType",
+                "description": "Payment type of this payment; not allowed when set for the whole instruction. / Tipo de pago de este pago; no se permite cuando se fija para toda la instruccion.",
+                "examples": [
+                  {
+                    "service_level": {
+                      "code": "URGP"
+                    }
+                  }
+                ]
+              },
+              "charge_bearer": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/chargeBearer",
+                "description": "Charge bearer of this payment; not allowed when set for the whole instruction. / Quien asume las comisiones de este pago; no se permite cuando se fija para toda la instruccion.",
+                "examples": ["DEBT"]
+              },
+              "ultimate_creditor": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/party",
+                "description": "Final beneficiary when different from the creditor (UltmtCdtr). / Beneficiario final cuando es distinto del acreedor (UltmtCdtr).",
+                "examples": [
+                  {
+                    "party_id": "supplier-us-affiliate",
+                    "details": {
+                      "name": "Example Supplier Affiliate LLC"
+                    }
+                  }
+                ]
+              },
+              "intermediary_agent": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/agent",
+                "description": "Intermediary bank between debtor and creditor agents (IntrmyAgt1). / Banco intermediario entre los bancos del deudor y del acreedor (IntrmyAgt1).",
+                "examples": [
+                  {
+                    "bic": "EXAMUS3N"
+                  }
+                ]
+              },
+              "purpose_code": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/externalCode",
+                "description": "Purpose from ExternalPurpose1Code, for example SUPP; excludes the free-text purpose. / Proposito de ExternalPurpose1Code, por ejemplo SUPP; excluye el proposito en texto libre.",
+                "examples": ["SUPP"]
+              },
+              "remittance_structured": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/structuredRemittance"
+                },
+                "description": "Structured remittance carried with the payment. / Remesa estructurada que viaja con el pago.",
+                "examples": [
+                  [
+                    {
+                      "referred_documents": [
+                        {
+                          "type_code": "CINV",
+                          "number": "INV-2026-00145"
+                        }
+                      ]
+                    }
+                  ]
+                ],
+                "minItems": 1
               }
             },
             "unevaluatedProperties": false,
@@ -195,6 +267,11 @@
                     }
                   }
                 }
+              },
+              {
+                "not": {
+                  "required": ["purpose", "purpose_code"]
+                }
               }
             ]
           },
@@ -222,6 +299,58 @@
                 "remittance": "INV-2026-00145"
               }
             ]
+          ]
+        },
+        "initiating_party": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/party",
+          "description": "Party that initiates the instruction (InitgPty); the authenticated tenant when absent. / Participante que inicia la instruccion (InitgPty); el tenant autenticado cuando falta.",
+          "examples": [
+            {
+              "party_id": "company-example",
+              "details": {
+                "name": "Empresa Ejemplo, C.A.",
+                "rif": "J-12345678-9"
+              }
+            }
+          ]
+        },
+        "payment_information_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Identifier of the payment information block (PmtInfId); the document number when absent. / Identificador del bloque de informacion de pago (PmtInfId); el numero de documento cuando falta.",
+          "examples": ["PAYRUN-ISO-001-USD"]
+        },
+        "batch_booking": {
+          "type": "boolean",
+          "description": "True requests one debit entry for the whole batch; false one entry per payment (BtchBookg). / Verdadero pide un solo debito por el lote; falso un debito por pago (BtchBookg).",
+          "examples": [true]
+        },
+        "payment_type": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/paymentType",
+          "description": "Payment type for every payment of the instruction. / Tipo de pago para todos los pagos de la instruccion.",
+          "examples": [
+            {
+              "service_level": {
+                "code": "NURG"
+              }
+            }
+          ]
+        },
+        "charge_bearer": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/chargeBearer",
+          "description": "Charge bearer for every payment of the instruction. / Quien asume las comisiones de todos los pagos de la instruccion.",
+          "examples": ["SHAR"]
+        },
+        "ultimate_debtor": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/party",
+          "description": "Party on whose behalf the debtor pays (UltmtDbtr), for example a subsidiary in a payment factory. / Participante por cuenta de quien paga el deudor (UltmtDbtr), por ejemplo una filial en una fabrica de pagos.",
+          "examples": [
+            {
+              "party_id": "subsidiary-example",
+              "details": {
+                "name": "Filial Ejemplo, C.A.",
+                "rif": "J-87654321-0"
+              }
+            }
           ]
         }
       },
@@ -258,6 +387,40 @@
               "remittance": "INV-2026-00145"
             }
           ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": ["payment_type"]
+          },
+          "then": {
+            "properties": {
+              "payments": {
+                "items": {
+                  "not": {
+                    "required": ["payment_type"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["charge_bearer"]
+          },
+          "then": {
+            "properties": {
+              "payments": {
+                "items": {
+                  "not": {
+                    "required": ["charge_bearer"]
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     }

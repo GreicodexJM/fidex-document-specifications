@@ -1,0 +1,73 @@
+{
+  "kontext_routing": {
+    "tenant_id": "bank-adapter-example",
+    "receiver_id": "company-example",
+    "document_type": "FIDEX_BANK_ACCOUNT_JSON",
+    "correlation_id": "FIN-ISO-20261217"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "ACCOUNTS-ISO-001",
+      "created_at": "2026-12-16T10:00:00-04:00"
+    },
+    "connection_id": "conn-ve-example",
+    "source": {
+      "system_id": "bank-adapter-example",
+      "message_id": "BANK-20261216-001",
+      "format": "BANK_API",
+      "received_at": "2026-12-16T10:00:00-04:00"
+    },
+    "accounts": [
+      {
+        "account": {
+          "account_id": "acct-ve-operating",
+          "name": "Cuenta operativa",
+          "type": {
+            "code": "CACC"
+          },
+          "owner": {
+            "party_id": "company-example",
+            "details": {
+              "name": "Empresa Ejemplo, C.A.",
+              "rif": "J-12345678-9"
+            },
+            "lei": "529900EXAMPLE0000097",
+            "postal_address": {
+              "street_name": "Avenida Ejemplo",
+              "building_name": "Torre Ejemplo",
+              "floor": "12",
+              "post_code": "1060",
+              "town_name": "Caracas",
+              "country_sub_division": "Miranda",
+              "country": "VE"
+            },
+            "other_identifiers": [
+              {
+                "id": "J-12345678-9",
+                "scheme_code": "TXID",
+                "issuer": "SENIAT"
+              }
+            ]
+          },
+          "currency": "VES",
+          "institution": {
+            "institution_id": "bank-example-ve",
+            "country": "VE",
+            "name": "Banco Ejemplo, C.A.",
+            "bic": "EXAMVECA",
+            "national_bank_code": "0102",
+            "clearing_system_code": "VE"
+          },
+          "identification": {
+            "scheme": "VE_ACCOUNT",
+            "value": "01020000000000000001",
+            "scheme_code": "BBAN"
+          }
+        },
+        "status": "ACTIVE",
+        "capabilities": ["BALANCES", "TRANSACTIONS", "CREDIT_TRANSFER"]
+      }
+    ]
+  }
+}

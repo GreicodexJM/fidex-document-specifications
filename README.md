@@ -36,7 +36,10 @@ The repository now also defines finance documents for businesses of all sizes,
 using ISO 20022, SWIFT, GS1 and UN/EDIFACT concepts in the existing FideX JSON envelope.
 Read the [finance specification](docs/14-finance-profile.md) and
 [standards mapping, connector requirements and delivery roadmap](docs/15-finance-interoperability.md).
-Both have Spanish counterparts. These are draft contracts, not live bank integrations
+For bank-to-corporate treasury, the [ISO 20022 alignment](docs/17-iso20022-alignment.md)
+maps payment instructions, payment status and account reports field by field to
+`pain.001`, `pain.002` and `camt.052/053/054`.
+All have Spanish counterparts. These are draft contracts, not live bank integrations
 or a claim of standards certification.
 
 | Document | `document_type` | Schema |

@@ -20,6 +20,9 @@ Foreign trade and customs draft: `docs/16-foreign-trade-customs.md` (packages, t
 Start with `docs/14-finance-profile.md` and `docs/15-finance-interoperability.md`;
 Spanish counterparts are `docs/es/14-perfil-financiero.md` and
 `docs/es/15-interoperabilidad-financiera.md`.
+ISO 20022 alignment draft: `docs/17-iso20022-alignment.md` (field-level mapping of payment
+instruction, payment status and account report to `pain.001.001.09`, `pain.002.001.10`
+and `camt.052/053/054.001.08`; rules I01-I15; optional fields only, not a conformance claim).
 
 Finance schema files use `schemas/{domain}/fidex-{domain}.schema.json`:
 
