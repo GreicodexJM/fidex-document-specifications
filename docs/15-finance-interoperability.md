@@ -1,7 +1,8 @@
 # Finance Interoperability and Delivery Roadmap
 
 Status: **Draft, Unreleased**. Research date: 2026-10-01.
-[Español](es/15-interoperabilidad-financiera.md) · [Finance contract](14-finance-profile.md).
+[Español](es/15-interoperabilidad-financiera.md) · [Finance contract](14-finance-profile.md) ·
+[ISO 20022 alignment](17-iso20022-alignment.md).
 
 ## Product Direction
 
@@ -66,6 +67,10 @@ were available. Full directory/MIG review remains a connector acceptance require
 ## Semantic Crosswalk
 
 This is a conceptual mapping, not an executable translator or equivalence claim.
+For payment instructions, payment status and account reports, the element-level
+mapping to pinned `pain.001`, `pain.002` and `camt.052/053/054` versions is in the
+[ISO 20022 alignment](17-iso20022-alignment.md); the rows below remain the reference
+for the other families and for SWIFT MT and EDIFACT.
 In particular, acceptance codes, grouping, statement pagination and bank-specific
 requirements cannot be resolved by renaming fields.
 

@@ -1,0 +1,62 @@
+{
+  "kontext_routing": {
+    "tenant_id": "company-example",
+    "receiver_id": "bank-adapter-example",
+    "document_type": "FIDEX_PAYMENT_INSTRUCTION_JSON",
+    "correlation_id": "FIN-ISO-20261217"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "TREASURY-ISO-001",
+      "created_at": "2026-12-17T08:45:00-04:00"
+    },
+    "idempotency_key": "treasury-funding-20261217-001",
+    "debtor_account_id": "acct-ve-operating",
+    "requested_execution_date": "2026-12-17",
+    "authorization_reference": "APPROVAL-20261217-004",
+    "payment_type": {
+      "instruction_priority": "HIGH",
+      "service_level": {
+        "code": "URGP"
+      },
+      "category_purpose": {
+        "code": "INTC"
+      }
+    },
+    "charge_bearer": "DEBT",
+    "payments": [
+      {
+        "payment_id": "FUND-001",
+        "end_to_end_id": "E2E-FUND-20261217-001",
+        "creditor": {
+          "party_id": "subsidiary-example",
+          "details": {
+            "name": "Filial Ejemplo, C.A.",
+            "rif": "J-87654321-0"
+          }
+        },
+        "destination": {
+          "institution": {
+            "institution_id": "bank-example-ve-2",
+            "country": "VE",
+            "national_bank_code": "0105",
+            "clearing_system_code": "VE"
+          },
+          "account": {
+            "scheme": "VE_ACCOUNT",
+            "value": "01050000000000000002",
+            "scheme_code": "BBAN"
+          }
+        },
+        "amount": {
+          "value": "250000.00",
+          "currency": "VES"
+        },
+        "method": "CREDIT_TRANSFER",
+        "purpose_code": "INTC",
+        "remittance": "Fondeo intercompania 2026-12"
+      }
+    ]
+  }
+}

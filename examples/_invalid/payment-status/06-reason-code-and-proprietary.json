@@ -1,0 +1,66 @@
+{
+  "kontext_routing": {
+    "tenant_id": "bank-adapter-example",
+    "receiver_id": "company-example",
+    "document_type": "FIDEX_PAYMENT_STATUS_JSON",
+    "correlation_id": "FIN-ISO-20261217"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "STATUS-ISO-001",
+      "created_at": "2026-12-17T09:20:00-04:00"
+    },
+    "original_document_type": "FIDEX_PAYMENT_INSTRUCTION_JSON",
+    "original_document_number": "PAYRUN-ISO-001",
+    "original_sender_id": "company-example",
+    "original_message_name_id": "pain.001.001.09",
+    "iso_group_status": "PART",
+    "source": {
+      "system_id": "bank-adapter-example",
+      "message_id": "BANKSTS-20261217-001",
+      "format": "ISO_20022",
+      "format_version": "pain.002.001.10",
+      "received_at": "2026-12-17T09:19:30-04:00"
+    },
+    "events": [
+      {
+        "event_id": "EVENT-ISO-001",
+        "payment_id": "PAY-ISO-001",
+        "status": "PROCESSING",
+        "occurred_at": "2026-12-17T09:15:00-04:00",
+        "bank_reference": "BANK-ISO-001",
+        "native_status": "ACSP",
+        "iso_status": "ACSP",
+        "original_payment_information_id": "PAYRUN-ISO-001-USD",
+        "original_instruction_id": "INSTR-ISO-001",
+        "original_end_to_end_id": "E2E-ISO-001",
+        "original_uetr": "8a562c67-ca16-48ba-b074-65581be6f011",
+        "accepted_at": "2026-12-17T09:15:00-04:00"
+      },
+      {
+        "event_id": "EVENT-ISO-002",
+        "payment_id": "PAY-ISO-002",
+        "status": "REJECTED",
+        "occurred_at": "2026-12-17T09:15:00-04:00",
+        "native_status": "RJCT",
+        "iso_status": "RJCT",
+        "reason": {
+          "code": "AC01",
+          "message": "Incorrect account number."
+        },
+        "iso_status_reasons": [
+          {
+            "code": "AC01",
+            "additional_information": ["Account number not valid for the creditor agent"],
+            "proprietary": "CUENTA-INVALIDA"
+          }
+        ],
+        "original_payment_information_id": "PAYRUN-ISO-001-USD",
+        "original_instruction_id": "INSTR-ISO-002",
+        "original_end_to_end_id": "E2E-ISO-002",
+        "original_uetr": "3f2b9c1e-7d4a-4c6b-9e21-5a8d0f3c7b12"
+      }
+    ]
+  }
+}

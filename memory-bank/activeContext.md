@@ -2,6 +2,39 @@
 
 ## Current Version: v1.8.0; finance profile 1.0 draft (Unreleased)
 
+## ISO 20022 Alignment Added (2026-12-16)
+
+- Goal: let a bank connect its ISO 20022 corporate channel to FideX finance documents
+  for treasury operations (payment runs, funding, statements, status).
+- Additive and optional: common finance types, payment instruction, payment status and
+  account report gained fields for the ISO 20022 elements a bank channel requires or
+  returns (UETR, LEI, postal address, payment type, charge bearer, structured
+  remittance, ISO status codes and reasons, bank transaction codes, entry details).
+  Profile version stays 1.0; only the BIC pattern was widened (ISO 9362:2014).
+- Pinned versions: `pain.001.001.09`, `pain.002.001.10`, `camt.052/053/054.001.08`
+  (the ISO 2019 release that CGI-MP country rules reference). Latest catalogue
+  versions on 2026-12-16 are noted in `docs/17`.
+- Read from official sources on 2026-12-16: the five XSDs, the external code sets
+  publication "December 2026 (v1)" and the bank transaction code combinations of
+  30 November 2025. Not read: Message Definition Reports, CGI-MP usage guidelines,
+  any bank implementation guide.
+- External code values are deliberately not enumerated in the schemas (they change
+  every quarter); only their shape is checked. Rule I04 assigns value validation to
+  the adapter.
+- `MOBILE_PAYMENT` has no lossless `pain.001.001.09` mapping (no account number).
+- Validation with Node 22: 48 positive examples and 61 rejection fixtures pass
+  `make validate-all`; `make lint` passes; 914 embedded schema examples validated;
+  statement arithmetic checked; each new fixture fails for its intended rule.
+- Unverified: whether any Venezuelan bank offers an ISO 20022 corporate channel, the
+  member identifier format under clearing code `VE`, the BCV status of ISO 20022.
+- Not covered: `camt.055/029` cancellation, `camt.060` statement request, `pain.008`
+  direct debit, `fxtr`, `acmt`, `camt.086`; field-level alignment of
+  `collection-request` (`pain.013`) and `remittance-advice` (`remt.001`).
+
+Next: obtain one bank's corporate implementation guide, confirm the pinned versions
+and section 17.10, then build the translator and its I01-I15 validator in the
+connector repository.
+
 ## Foreign Trade and Customs Draft Added (2026-12-10)
 
 - Despatch advice supports several packages (`packaging.packages[]`, each with SSCC or

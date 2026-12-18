@@ -1,7 +1,8 @@
 # Interoperabilidad Financiera y Hoja de Ruta
 
 Estado: **Borrador, sin publicar**. Investigación: 2026-10-01.
-[English](../15-finance-interoperability.md) · [Contrato financiero](14-perfil-financiero.md).
+[English](../15-finance-interoperability.md) · [Contrato financiero](14-perfil-financiero.md) ·
+[Alineación con ISO 20022](17-alineacion-iso20022.md).
 
 ## Dirección de Producto
 
@@ -67,6 +68,11 @@ directorio/MIG completo sigue siendo requisito de aceptación del conector.
 ## Correspondencia Semántica
 
 Este es un mapeo conceptual, no un traductor ejecutable ni equivalencia garantizada.
+Para instrucciones de pago, estados de pago y reportes de cuenta, la correspondencia
+elemento por elemento con versiones fijadas de `pain.001`, `pain.002` y
+`camt.052/053/054` está en la [alineación con ISO 20022](17-alineacion-iso20022.md);
+las filas siguientes siguen siendo la referencia para las demás familias y para
+SWIFT MT y EDIFACT.
 Aceptación, agrupación, páginas y requisitos bancarios necesitan más que renombrar campos.
 
 | Familia FideX | Referencia ISO 20022 | SWIFT MT / EDIFACT | Límites |

@@ -1,0 +1,288 @@
+{
+  "kontext_routing": {
+    "tenant_id": "bank-adapter-example",
+    "receiver_id": "company-example",
+    "document_type": "FIDEX_ACCOUNT_REPORT_JSON",
+    "correlation_id": "FIN-ISO-20261217"
+  },
+  "payload": {
+    "document_info": {
+      "version": "1.0",
+      "document_number": "REPORT-ISO-001",
+      "created_at": "2026-12-18T00:05:00-04:00"
+    },
+    "report_id": "STMT-20261217",
+    "report_type": "STATEMENT",
+    "account_id": "acct-ve-operating",
+    "currency": "VES",
+    "period": {
+      "from": "2026-12-17T00:00:00-04:00",
+      "to": "2026-12-17T23:59:59-04:00"
+    },
+    "page": {
+      "number": 1,
+      "last": true
+    },
+    "sequence": {
+      "electronic": 245,
+      "legal": 245
+    },
+    "source": {
+      "system_id": "bank-adapter-example",
+      "message_id": "BANKSTMT-20261217-245",
+      "format": "ISO_20022",
+      "format_version": "camt.053.001.08",
+      "received_at": "2026-12-18T00:04:00-04:00"
+    },
+    "balances": [
+      {
+        "type": "OPENING_BOOKED",
+        "iso_type": {
+          "code": "OPBD"
+        },
+        "amount": {
+          "value": "500000.00",
+          "currency": "VES"
+        },
+        "direction": "CREDIT",
+        "as_of": "2026-12-17T00:00:00-04:00",
+        "reported_date": "2026-12-17"
+      },
+      {
+        "type": "CLOSING_BOOKED",
+        "iso_type": {
+          "code": "CLBD"
+        },
+        "amount": {
+          "value": "279850.00",
+          "currency": "VES"
+        },
+        "direction": "CREDIT",
+        "as_of": "2026-12-17T23:59:59-04:00",
+        "reported_date": "2026-12-17"
+      },
+      {
+        "type": "AVAILABLE",
+        "iso_type": {
+          "code": "CLAV"
+        },
+        "amount": {
+          "value": "279850.00",
+          "currency": "VES"
+        },
+        "direction": "CREDIT",
+        "as_of": "2026-12-17T23:59:59-04:00",
+        "reported_date": "2026-12-17"
+      }
+    ],
+    "entries": [
+      {
+        "entry_id": "ENTRY-ISO-001",
+        "entry_reference": "1",
+        "amount": {
+          "value": "250000.00",
+          "currency": "VES"
+        },
+        "direction": "DEBIT",
+        "status": "BOOKED",
+        "booking_date": "2026-12-17",
+        "value_date": "2026-12-17",
+        "booked_at": "2026-12-17T09:16:02-04:00",
+        "bank_reference": "BANK-FUND-001",
+        "end_to_end_id": "E2E-FUND-20261217-001",
+        "bank_transaction_code": {
+          "domain": "PMNT",
+          "family": "ICDT",
+          "sub_family": "DMCT"
+        },
+        "transactions": [
+          {
+            "references": {
+              "message_id": "TREASURY-ISO-001",
+              "end_to_end_id": "E2E-FUND-20261217-001",
+              "account_servicer_reference": "BANK-FUND-001"
+            },
+            "amount": {
+              "value": "250000.00",
+              "currency": "VES"
+            },
+            "counterparty": {
+              "party_id": "subsidiary-example",
+              "name": "Filial Ejemplo, C.A."
+            },
+            "counterparty_account": {
+              "scheme": "VE_ACCOUNT",
+              "value": "01050000000000000002",
+              "scheme_code": "BBAN"
+            },
+            "counterparty_agent": {
+              "clearing_system_code": "VE",
+              "member_id": "0105"
+            },
+            "purpose": {
+              "code": "INTC"
+            },
+            "remittance_unstructured": ["Fondeo intercompania 2026-12"]
+          }
+        ]
+      },
+      {
+        "entry_id": "ENTRY-ISO-002",
+        "entry_reference": "2",
+        "amount": {
+          "value": "90000.00",
+          "currency": "VES"
+        },
+        "direction": "DEBIT",
+        "status": "BOOKED",
+        "booking_date": "2026-12-17",
+        "value_date": "2026-12-17",
+        "bank_reference": "BANK-BATCH-014",
+        "description": "Lote de pagos a proveedores",
+        "bank_transaction_code": {
+          "domain": "PMNT",
+          "family": "ICDT",
+          "sub_family": "DMCT"
+        },
+        "batch": {
+          "message_id": "PAYRUN-VES-014",
+          "payment_information_id": "PAYRUN-VES-014",
+          "number_of_transactions": 2,
+          "total_amount": {
+            "value": "90000.00",
+            "currency": "VES"
+          }
+        },
+        "transactions": [
+          {
+            "references": {
+              "end_to_end_id": "E2E-VES-014-001",
+              "instruction_id": "PAY-VES-014-001"
+            },
+            "amount": {
+              "value": "60000.00",
+              "currency": "VES"
+            },
+            "counterparty": {
+              "name": "Proveedor Ejemplo, C.A.",
+              "identifiers": [
+                {
+                  "id": "J-11111111-2",
+                  "scheme_code": "TXID"
+                }
+              ]
+            },
+            "remittance_structured": [
+              {
+                "referred_documents": [
+                  {
+                    "type_code": "CINV",
+                    "number": "A-00012345",
+                    "related_date": "2026-12-01"
+                  }
+                ],
+                "amounts": {
+                  "remitted": {
+                    "value": "60000.00",
+                    "currency": "VES"
+                  }
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      {
+        "entry_id": "ENTRY-ISO-003",
+        "entry_reference": "3",
+        "amount": {
+          "value": "150.00",
+          "currency": "VES"
+        },
+        "direction": "DEBIT",
+        "status": "BOOKED",
+        "booking_date": "2026-12-17",
+        "value_date": "2026-12-17",
+        "bank_reference": "BANK-FEE-0457",
+        "description": "Comision por transferencia",
+        "bank_transaction_code": {
+          "proprietary": {
+            "code": "COMISION-TRF",
+            "issuer": "bank-example-ve"
+          }
+        },
+        "charges": [
+          {
+            "amount": {
+              "value": "150.00",
+              "currency": "VES"
+            },
+            "direction": "DEBIT",
+            "included": true,
+            "bearer": "DEBT"
+          }
+        ]
+      },
+      {
+        "entry_id": "ENTRY-ISO-004",
+        "entry_reference": "4",
+        "amount": {
+          "value": "120000.00",
+          "currency": "VES"
+        },
+        "direction": "CREDIT",
+        "status": "BOOKED",
+        "booking_date": "2026-12-17",
+        "value_date": "2026-12-17",
+        "bank_reference": "BANK-IN-7781",
+        "bank_transaction_code": {
+          "domain": "PMNT",
+          "family": "RCDT",
+          "sub_family": "DMCT"
+        },
+        "transactions": [
+          {
+            "references": {
+              "end_to_end_id": "CUST-E2E-55120",
+              "clearing_system_reference": "CCE-20261217-000123"
+            },
+            "amount": {
+              "value": "120000.00",
+              "currency": "VES"
+            },
+            "counterparty": {
+              "name": "Cliente Ejemplo, C.A.",
+              "identifiers": [
+                {
+                  "id": "J-22222222-3",
+                  "scheme_code": "TXID"
+                }
+              ]
+            },
+            "counterparty_agent": {
+              "clearing_system_code": "VE",
+              "member_id": "0134"
+            },
+            "remittance_structured": [
+              {
+                "referred_documents": [
+                  {
+                    "type_code": "CINV",
+                    "number": "FAC-2026-00981"
+                  }
+                ],
+                "amounts": {
+                  "remitted": {
+                    "value": "120000.00",
+                    "currency": "VES"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

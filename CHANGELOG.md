@@ -30,6 +30,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Finance remains a draft specification: bank adapters, authorization, arithmetic and
 cross-document business validation, and bank-specific conformance are not implemented here.
 
+#### ISO 20022 alignment for corporate-to-bank treasury (2026-12-16)
+
+##### Added
+- Optional ISO 20022 fields on the finance draft, so that a bank channel can be fed
+  from, and reported back into, FideX documents without inventing or dropping data.
+  No existing document becomes invalid and the finance profile version stays 1.0.
+- `schemas/_common/finance.schema.json`: types `max35Text`, `uetr`, `lei`, `bic`,
+  `externalCode`, `codeOrProprietary`, `localInstrument`, `postalAddress`,
+  `organisationIdentifier`, `agent`, `reportedParty`, `paymentType`, `chargeBearer`,
+  `creditorReference`, `structuredRemittance`, `bankTransactionCode`,
+  `transactionReferences`, `charge`, `statusReason`, `entryTransaction`.
+- `party`: `lei`, `bic`, `postal_address`, `country_of_residence`,
+  `other_identifiers[]`. `institution`: `name`, `lei`, `clearing_system_code`,
+  `clearing_system_proprietary`, `postal_address`. `accountIdentification`:
+  `scheme_code`, `issuer`. `account`: `type`, `name`. `balance`: `iso_type`,
+  `reported_date` and the `OTHER` type.
+- Payment instruction: `initiating_party`, `payment_information_id`, `batch_booking`,
+  `payment_type`, `charge_bearer`, `ultimate_debtor`; per payment `instruction_id`,
+  `uetr`, `payment_type`, `charge_bearer`, `ultimate_creditor`, `intermediary_agent`,
+  `purpose_code`, `remittance_structured[]`.
+- Payment status: `original_message_name_id`, `iso_group_status`; per event
+  `iso_status`, `iso_status_reasons[]`, original identifiers, `accepted_at`,
+  `clearing_system_reference`, `charges[]`.
+- Account report: `sequence`; per entry `entry_reference`, `booked_at`,
+  `bank_transaction_code`, `charges[]`, `batch`, `transactions[]`.
+- `docs/17-iso20022-alignment.md` and `docs/es/17-alineacion-iso20022.md`: element-level
+  mapping to `pain.001.001.09`, `pain.002.001.10` and `camt.052/053/054.001.08`,
+  code sets, default status interpretation, rules I01-I15, treasury-operation coverage,
+  Venezuela notes and the list of elements not covered.
+- 5 positive examples and 13 rejection fixtures.
+
+##### Changed
+- The BIC pattern follows ISO 9362:2014 and also accepts digits in the first four
+  characters. Every previously valid BIC remains valid.
+
+This is a mapping aid, not ISO 20022 JSON and not a conformance claim: no ISO 20022
+XML was produced or validated, and no bank reviewed it. Cancellation, statement
+requests, direct debit, FX, bank fee reports and account management are not covered.
+
 #### Foreign trade and customs draft (2026-12-10)
 
 ##### Added

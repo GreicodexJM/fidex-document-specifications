@@ -167,6 +167,75 @@
                 "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/identifier",
                 "description": "Original settled payment being returned. / Pago liquidado original que se devuelve.",
                 "examples": ["BANK-PAY-001"]
+              },
+              "original_payment_information_id": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+                "description": "Original payment information identifier (OrgnlPmtInfId). / Identificador original del bloque de informacion de pago (OrgnlPmtInfId).",
+                "examples": ["PAYRUN-ISO-001-USD"]
+              },
+              "original_instruction_id": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+                "description": "Original instruction identifier (OrgnlInstrId). / Identificador original de la instruccion (OrgnlInstrId).",
+                "examples": ["INSTR-ISO-001"]
+              },
+              "original_end_to_end_id": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+                "description": "Original end-to-end identifier (OrgnlEndToEndId). / Identificador original de extremo a extremo (OrgnlEndToEndId).",
+                "examples": ["E2E-ISO-001"]
+              },
+              "original_uetr": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/uetr",
+                "description": "Original UETR (OrgnlUETR). / UETR original (OrgnlUETR).",
+                "examples": ["8a562c67-ca16-48ba-b074-65581be6f011"]
+              },
+              "iso_status": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/externalCode",
+                "description": "Transaction status exactly as reported (ExternalPaymentTransactionStatus1Code), for example ACSP or RJCT. / Estado de la transaccion exactamente como se reporta (ExternalPaymentTransactionStatus1Code), por ejemplo ACSP o RJCT.",
+                "examples": ["ACSP"]
+              },
+              "iso_status_reasons": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/statusReason"
+                },
+                "description": "Status reasons exactly as reported (StsRsnInf). / Motivos del estado exactamente como se reportan (StsRsnInf).",
+                "examples": [
+                  [
+                    {
+                      "code": "AC01"
+                    }
+                  ]
+                ],
+                "minItems": 1
+              },
+              "accepted_at": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/dateTime",
+                "description": "Acceptance instant reported by the bank (AccptncDtTm). / Instante de aceptacion reportado por el banco (AccptncDtTm).",
+                "examples": ["2026-12-17T09:15:00-04:00"]
+              },
+              "clearing_system_reference": {
+                "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+                "description": "Reference assigned by the clearing system (ClrSysRef). / Referencia asignada por el sistema de compensacion (ClrSysRef).",
+                "examples": ["CCE-20261217-000123"]
+              },
+              "charges": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/charge"
+                },
+                "description": "Charges reported with the status. / Comisiones reportadas con el estado.",
+                "examples": [
+                  [
+                    {
+                      "amount": {
+                        "value": "25.00",
+                        "currency": "USD"
+                      },
+                      "bearer": "SHAR"
+                    }
+                  ]
+                ],
+                "minItems": 1
               }
             },
             "unevaluatedProperties": false,
@@ -283,6 +352,16 @@
               }
             ]
           ]
+        },
+        "original_message_name_id": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/max35Text",
+          "description": "Message definition of the original instruction as the bank received it (OrgnlMsgNmId). / Definicion de mensaje de la instruccion original tal como la recibio el banco (OrgnlMsgNmId).",
+          "examples": ["pain.001.001.09"]
+        },
+        "iso_group_status": {
+          "$ref": "https://schemas.fidex.io/v1/common/finance#/$defs/externalCode",
+          "description": "Group status exactly as reported (ExternalPaymentGroupStatus1Code). It never sets the status of individual payments. / Estado de grupo exactamente como se reporta (ExternalPaymentGroupStatus1Code). Nunca fija el estado de pagos individuales.",
+          "examples": ["PART"]
         }
       },
       "unevaluatedProperties": false,

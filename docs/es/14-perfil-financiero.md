@@ -2,7 +2,8 @@
 
 Estado: **Borrador, sin publicar**. Revisado el 2026-10-01. La versión publicada del
 repositorio sigue siendo v1.8.0. [English](../14-finance-profile.md) ·
-[Estándares, conectores y hoja de ruta](15-interoperabilidad-financiera.md).
+[Estándares, conectores y hoja de ruta](15-interoperabilidad-financiera.md) ·
+[Alineación con ISO 20022](17-alineacion-iso20022.md).
 
 ## Propósito y Alcance
 
@@ -278,3 +279,10 @@ rechazan campos desconocidos; no descartarlos silenciosamente. Nuevos requisitos
 obligatorios o cambios monetarios requieren otro perfil, esquemas versionados,
 ejemplos de migración y negociación bilateral. No llamar al borrador listo para
 producción antes de aprobar los casos del adaptador aplicable.
+
+La [alineación con ISO 20022](17-alineacion-iso20022.md) del 2026-12-16 siguió esta
+regla: solo añadió campos opcionales a los tipos financieros comunes, la instrucción de
+pago, el estado de pago y el reporte de cuenta, así que la versión del perfil sigue
+siendo 1.0. Su único cambio a una restricción existente amplía el patrón del BIC a
+ISO 9362:2014. Las reglas I01-I15 de ese capítulo se aplican además de F01-F14 cada vez
+que un documento se convierte hacia o desde un mensaje ISO 20022.
